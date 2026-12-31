@@ -1,0 +1,16 @@
+/* =========================================================================
+   Puzzle — Border Radius
+   =========================================================================
+   All radius tokens. Components reference these — never hard-code px.
+   Base 16px → rem.
+   ========================================================================= */
+
+:root {
+  --radius-none: 0;
+  --radius-xs:   0.25rem;  /*  4px — checkbox corners */
+  --radius-sm:   0.5rem;   /*  8px — components (buttons, inputs) */
+  --radius-md:   0.75rem;  /* 12px — cards */
+  --radius-lg:   1rem;     /* 16px — panels */
+  --radius-xl:   1.5rem;   /* 24px — app shell */
+  --radius-full: 9999px;   /*       pills, tags */
+}

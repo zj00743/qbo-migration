@@ -1,0 +1,126 @@
+/* =========================================================================
+   Puzzle — Title Bar
+   =========================================================================
+   Mapped from the Jigsaw "Title Bar" component (Figma file
+   A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/title-bar.md.
+
+   The header strip at the top of a page or panel: a breadcrumb trail + title
+   on the left, and a trailing cluster of page-level affordances (status tag,
+   education button, accuracy-review action) on the right. A single horizontal
+   row with a hairline bottom rule.
+
+   This component is an ASSEMBLY — it owns only the bar layout and the
+   breadcrumb. The trailing affordances reuse existing components and are NOT
+   redrawn here:
+     · status tag        → tags.css  (.tag--positive + status dot)
+     · education button   → buttons.css (.btn--secondary.btn--icon.btn--sm)
+     · accuracy-review    → buttons.css (.btn--special-secondary.btn--sm)
+                            + count pill tags.css (.tag--numeric-special)
+
+   Component properties (booleans — toggle parts, no size/state variants):
+     Tag · Education · Breadcrumb second level · Breadcrumb third level ·
+     Accuracy review   (+ the Title string)
+
+   All values reference semantic theme tokens (mode-aware). title-bar.css owns
+   no primitive values and no per-mode blocks.
+   ========================================================================= */
+
+:root {
+  /* ── Bar geometry ───────────────────────────────────────────────────── */
+  --titlebar-height:     var(--component-height-xxl);  /* 52 — size.md "title bar" */
+  --titlebar-pad-x:      var(--space-3xl);   /* 32px */
+  --titlebar-pad-y:      var(--space-md);    /* 12px */
+  --titlebar-rule:       1px;                /* bottom border weight */
+  --titlebar-cluster-gap:var(--space-lg);    /* 16px — breadcrumb / tag / buttons */
+
+  /* ── Breadcrumb ─────────────────────────────────────────────────────── */
+  --titlebar-crumb-gap:  var(--space-sm);    /* 8px — crumbs ↔ separators */
+  --titlebar-crumb-font: var(--font-h3);     /* 18 medium tight */
+  --titlebar-sep-size:   1.3125rem;          /* ≈21px chevron separator */
+}
+
+/* =========================================================================
+   .title-bar — the row
+   =========================================================================
+   Markup:
+     <header class="title-bar">
+       <nav class="title-breadcrumb"> … </nav>
+       <div class="title-bar-actions">
+         <span class="tag tag--positive tag--sm"> … Beta … </span>     (Tag)
+         <button class="btn btn--secondary btn--icon btn--sm"> … </button> (Education)
+         <button class="btn btn--special-secondary btn--sm title-action"> (Accuracy review)
+           <span class="btn-label">Accuracy review</span>
+           <span class="tag tag--numeric-special tag--sm">…12…</span>
+         </button>
+       </div>
+     </header>
+   ========================================================================= */
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--titlebar-cluster-gap);
+  height: var(--titlebar-height);
+  padding: var(--titlebar-pad-y) var(--titlebar-pad-x);
+  border-bottom: var(--titlebar-rule) solid var(--outline-subdue);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-family-sans);
+}
+
+/* =========================================================================
+   .title-breadcrumb — title + crumbs separated by chevrons
+   =========================================================================
+   Markup:
+     <nav class="title-breadcrumb">
+       <span class="crumb">Title</span>
+       <span class="crumb-sep"> … chevron … </span>
+       <span class="crumb">Label</span>           (Breadcrumb second level)
+       <span class="crumb-sep"> … </span>
+       <span class="crumb crumb--current">Label</span>  (Breadcrumb third level)
+     </nav>
+
+   Title + earlier crumbs are --text-primary; the current (last) crumb steps
+   down to --text-secondary to signal "you are here". Both 18px medium.
+   ========================================================================= */
+.title-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--titlebar-crumb-gap);
+  min-width: 0;
+}
+.crumb {
+  font: var(--titlebar-crumb-font);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The current / final crumb reads quieter. */
+.crumb--current { color: var(--text-secondary); }
+
+.crumb-sep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--titlebar-sep-size);
+  height: var(--titlebar-sep-size);
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+.crumb-sep svg { width: 100%; height: 100%; display: block; }
+
+/* =========================================================================
+   .title-bar-actions — trailing cluster
+   ========================================================================= */
+.title-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--titlebar-cluster-gap);
+  flex-shrink: 0;
+}
+
+/* Accuracy-review button hosts a trailing count pill — give the embedded Tag
+   a little breathing room from the label and stop it shrinking. */
+.title-action { gap: var(--space-sm); }
+.title-action .tag { flex-shrink: 0; }

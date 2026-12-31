@@ -1,0 +1,160 @@
+/* =========================================================================
+   Puzzle — Avatars
+   =========================================================================
+   Mapped from the Jigsaw "Avatar" component-set (Figma file
+   A1DzJn4K8yuW9oq5hTDFKG, node 11215:21542). Spec: uploads/avatar.md.
+
+   A circular badge representing a person — initials on a colored fill. A
+   Single avatar is one disc; a Multiple avatar overlaps several into a
+   cluster followed by a "+N" overflow count.
+
+   Figma property panel:
+     Type   · Single | Multiple
+     Size   · 32 | 24 | 20      (px — diameter)
+     Text   · initials shown in each disc   (e.g. "AZ")
+     Count  · overflow indicator (Multiple) (e.g. "+3")
+
+   Color model (mode-INVARIANT — no per-mode blocks):
+     Fill     --fill-special-base   (purple #c08fee, the reference). The fill
+              is per-USER in practice, drawn from the accent --fill-{family}-base
+              families (yellow / green / blue / red / purple) — swap via the
+              .avatar--{family} helpers below.
+     Initials --icon-button         (black) on every fill, matching the
+              "black foreground on bright fills" rule used by filled buttons.
+
+   Every value resolves through an existing token (theme, sizes, radius,
+   spacing, typography). avatars.css owns no primitive values.
+   ========================================================================= */
+
+:root {
+  /* ── Geometry (per-size) ────────────────────────────────────────────── */
+  --avatar-size-sm:   1.25rem;   /* 20px */
+  --avatar-size-md:   1.5rem;    /* 24px */
+  --avatar-size-lg:   2rem;      /* 32px */
+
+  /* Initials scale with the diameter (spec §Sizes):
+       32 → 14px medium · 24 → 13px medium · 20 → 10px medium */
+  --avatar-font-sm:   var(--font-body-xxs-medium); /* 10px — size 20 */
+  --avatar-font-md:   var(--font-body-sm-medium);  /* 13px — size 24 */
+  --avatar-font-lg:   var(--font-body-md-medium);  /* 14px — size 32 */
+
+  /* Multiple: every size overlaps by a uniform 6px (spec §Type: Multiple) */
+  --avatar-stack-overlap: -0.375rem;   /* -6px */
+
+  /* Ring around stacked discs so overlaps read as separate avatars */
+  --avatar-stack-ring-width:  2px;
+
+  /* ── Color (mode-invariant) ─────────────────────────────────────────── */
+  --avatar-bg:        var(--fill-special-base);   /* purple #c08fee (reference) */
+  --avatar-fg:        var(--icon-button);          /* black — always */
+  --avatar-count-font:var(--font-body-sm-regular); /* 13px regular — all sizes */
+  --avatar-count-gap: var(--space-xs);             /* 4px — cluster ↔ +N */
+
+  /* NOTE: the stack-ring (--outline-panel-base) and count color (--text-primary)
+     are mode-VARYING, so they are referenced DIRECTLY at the use site below —
+     NOT aliased here. Aliasing a theme-scoped token through a :root custom
+     property freezes it to the :root (dark) value, breaking light mode. */
+}
+
+/* =========================================================================
+   .avatar — base (Single)
+   =========================================================================
+   Markup contract:
+     <span class="avatar avatar--md">AZ</span>
+
+   Size:  .avatar--sm (20) · .avatar--md (24) · .avatar--lg (32)
+   Fill:  default purple; override per-user with .avatar--{family}
+          (monetize / positive / info / error / special)
+   ========================================================================= */
+.avatar {
+  --avatar-size: var(--avatar-size-md);
+  --avatar-font: var(--avatar-font-md);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  padding: 5px 0;                 /* spec: 5px vertical padding, centered */
+  border-radius: var(--radius-full);
+  background: var(--avatar-bg);
+  color: var(--avatar-fg);
+  font: var(--avatar-font);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  overflow: hidden;               /* image variant clips to circle */
+  text-transform: uppercase;
+}
+
+.avatar--sm { --avatar-size: var(--avatar-size-sm); --avatar-font: var(--avatar-font-sm); }
+.avatar--md { --avatar-size: var(--avatar-size-md); --avatar-font: var(--avatar-font-md); }
+.avatar--lg { --avatar-size: var(--avatar-size-lg); --avatar-font: var(--avatar-font-lg); }
+
+/* ── Per-user fill families (initials stay black on every one) ──────────── */
+.avatar--special  { --avatar-bg: var(--fill-special-base);  } /* purple */
+.avatar--monetize { --avatar-bg: var(--fill-monetize-base); } /* yellow */
+.avatar--positive { --avatar-bg: var(--fill-positive-base); } /* green  */
+.avatar--info     { --avatar-bg: var(--fill-info-base);     } /* blue   */
+.avatar--error    { --avatar-bg: var(--fill-error-base);    } /* red    */
+
+/* Optional image content — render inside .avatar for a photo variant */
+.avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================================================
+   .avatars — Multiple stack
+   =========================================================================
+   Markup contract:
+     <span class="avatars avatars--md">
+       <span class="avatar avatar--md">AZ</span>
+       <span class="avatar avatar--md">AZ</span>
+       <span class="avatar avatar--md">AZ</span>
+       <span class="avatars-count">+3</span>
+     </span>
+
+   Children share the parent's size modifier. Each disc after the first pulls
+   left by 6px to overlap; a 2px ring (box-shadow, --outline-panel-base) clips
+   the overlap so the discs separate. The "+N" count is a plain-text sibling
+   (--text-primary, 13px) — NOT a final avatar — 4px to the right.
+   ========================================================================= */
+.avatars {
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;        /* contains the per-child z-index stack */
+}
+
+.avatars > .avatar {
+  /* --outline-panel-base referenced directly so it re-derives per theme
+     (matches the panel surface → overlaps read as clean cut-out gaps). */
+  box-shadow: 0 0 0 var(--avatar-stack-ring-width) var(--outline-panel-base);
+}
+.avatars > .avatar + .avatar {
+  margin-left: var(--avatar-stack-overlap);   /* uniform -6px, all sizes */
+}
+
+.avatars-count {
+  margin-left: var(--avatar-count-gap);
+  font: var(--avatar-count-font);             /* 13px regular, all sizes */
+  /* --text-primary referenced directly so it re-derives per theme
+     (white-ish on dark, near-black on light). */
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+/* Z-order: left disc on top, descending to the right (spec §Type: Multiple). */
+.avatars > .avatar:nth-child(1) { z-index: 8; }
+.avatars > .avatar:nth-child(2) { z-index: 7; }
+.avatars > .avatar:nth-child(3) { z-index: 6; }
+.avatars > .avatar:nth-child(4) { z-index: 5; }
+.avatars > .avatar:nth-child(5) { z-index: 4; }
+.avatars > .avatar:nth-child(6) { z-index: 3; }
+.avatars > .avatar:nth-child(7) { z-index: 2; }
+.avatars > .avatar:nth-child(8) { z-index: 1; }

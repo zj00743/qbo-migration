@@ -1,0 +1,270 @@
+/* =========================================================================
+   Puzzle — Checkboxes
+   =========================================================================
+   Mapped from the Jigsaw "CheckboxControl" + "Checkboxes" component-sets
+   (Figma file A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/checkboxes.md.
+
+   Two levels:
+     .checkbox-control · the box (rounded square + check / dash glyph)
+     .checkbox         · full row — control + label + accessory + secondary
+                         / error text  (scaffold shared with radios.css)
+
+   Component properties:
+     isSelected · No | Yes | Indeterminate
+     Size       · Large (24/18) | Default (24/16) | Small (20/14)  (hit / box)
+     State      · Default | Hover | Focused | Pressed | Disabled
+     Error      · No | Yes
+
+   Box border (off) / fill (on / indeterminate):
+       rest      → border --outline-more-highlight
+       active    → border --outline-most-highlight  (hover / focus / pressed)
+       disabled  → --outline-base
+       error     → --icon-error                      (border + glyph, all states)
+   Selected/indeterminate fill = --fill-transparent-most-highlight; the glyph
+   is drawn in the inverse (--icon-button / on-fill black) so it reads on the
+   solid fill. Focused adds the --outline-special ring; Pressed adds a halo
+   (--fill-transparent-subdue, or --fill-error-more-subdue in error).
+
+   All values reference semantic theme tokens (mode-aware) — checkboxes.css
+   owns no primitive values and no per-mode blocks.
+   ========================================================================= */
+
+:root {
+  /* ── Box geometry — Default (24 hit / 16 box) ───────────────────────── */
+  --checkbox-hit:    1.5rem;       /* 24px hit area */
+  --checkbox-box:    1rem;         /* 16px box      */
+  --checkbox-radius: var(--radius-xs);   /* 4px */
+  --checkbox-border-width: 1px;
+  --checkbox-glyph:  0.75rem;      /* 12px check / dash */
+
+  /* ── Row layout (shared with radios) ────────────────────────────────── */
+  --checkbox-row-gap:       var(--space-sm);  /* 8px — label-block ↔ error  */
+  --checkbox-block-gap:     0.25rem;          /* 4px — control-row ↔ secondary */
+  --checkbox-control-gap:   0.25rem;          /* 4px — control ↔ label      */
+  --checkbox-accessory-gap: var(--space-sm);  /* 8px — label ↔ accessory    */
+  --checkbox-indent:        1.5rem;           /* 24px — secondary/error indent */
+
+  --checkbox-label-font:     var(--font-body-md-regular);  /* 14 */
+  --checkbox-secondary-font: var(--font-body-md-regular);  /* 14 */
+  --checkbox-error-font:     var(--font-body-xs-regular);  /* 12 */
+
+  /* Focus ring (matches Buttons / Text fields / Radios / Switches) */
+  --checkbox-focus-ring:     0 0 0 2px var(--outline-special);
+}
+
+/* =========================================================================
+   .checkbox-control — the box (usable standalone)
+   =========================================================================
+   Markup:
+     <span class="checkbox-control is-selected">
+       <span class="checkbox-box">
+         <svg class="checkbox-glyph checkbox-glyph--check">…</svg>
+         <svg class="checkbox-glyph checkbox-glyph--dash">…</svg>
+       </span>
+     </span>
+
+   Size:   .checkbox-control--lg (Large) · .checkbox-control--sm (Small) · base = Default
+   State:  .is-hover .is-focused .is-pressed .is-disabled (or live :hover etc.)
+   Error:  .is-error
+   Select: .is-selected | .is-indeterminate
+   ========================================================================= */
+.checkbox-control {
+  /* One color per state drives BOTH the border (when off) and the box
+     fill (when on/indeterminate). The glyph is the inverse so it reads
+     on the solid fill. */
+  --checkbox-stroke: var(--outline-more-highlight);
+  --checkbox-glyph-color: var(--surface-base);       /* inverse — dark glyph in dark mode (white fill), white glyph in light mode (black fill) */
+  --checkbox-halo:   transparent;
+
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--checkbox-hit);
+  height: var(--checkbox-hit);
+  border-radius: var(--radius-full);
+  background: var(--checkbox-halo);     /* pressed halo fills the hit area */
+  transition: background-color 80ms ease;
+}
+
+.checkbox-control--lg { --checkbox-hit: 1.5rem;  --checkbox-box: 1.125rem; } /* 24 / 18 */
+.checkbox-control--sm { --checkbox-hit: 1.25rem; --checkbox-box: 0.875rem; } /* 20 / 14 */
+
+.checkbox-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--checkbox-box);
+  height: var(--checkbox-box);
+  border-radius: var(--checkbox-radius);
+  background: transparent;
+  border: var(--checkbox-border-width) solid var(--checkbox-stroke);
+  transition: background-color 80ms ease, border-color 80ms ease, box-shadow 80ms ease;
+}
+
+.checkbox-glyph {
+  position: absolute;
+  width: var(--checkbox-glyph);
+  height: var(--checkbox-glyph);
+  color: var(--checkbox-glyph-color);
+  opacity: 0;
+  pointer-events: none;
+}
+.checkbox-glyph svg { width: 100%; height: 100%; display: block; }
+.checkbox-glyph--check, .checkbox-glyph--dash { display: none; }
+
+/* Selected / indeterminate — fill the box with the per-state stroke color,
+   reveal the right glyph. */
+.checkbox-control.is-selected .checkbox-box,
+.checkbox-control.is-indeterminate .checkbox-box {
+  background: var(--checkbox-stroke);
+  border-color: transparent;
+}
+.checkbox-control.is-selected .checkbox-glyph--check,
+.checkbox-control.is-indeterminate .checkbox-glyph--dash { display: block; opacity: 1; }
+
+/* ── States — Error = No ────────────────────────────────────────────────── */
+.checkbox-control:hover,
+.checkbox-control.is-hover,
+.checkbox-control:focus-within,
+.checkbox-control.is-focused,
+.checkbox-control:active,
+.checkbox-control.is-pressed {
+  --checkbox-stroke: var(--outline-most-highlight);
+}
+.checkbox-control:focus-within .checkbox-box,
+.checkbox-control.is-focused .checkbox-box {
+  box-shadow: var(--checkbox-focus-ring);
+}
+.checkbox-control:active,
+.checkbox-control.is-pressed {
+  --checkbox-halo: var(--fill-transparent-subdue);
+}
+
+/* ── Disabled (Error = No only) — wins over hover/focus ─────────────────── */
+.checkbox-control.is-disabled {
+  --checkbox-stroke: var(--outline-base);
+  --checkbox-glyph-color: var(--surface-base);
+  --checkbox-halo: transparent;
+  pointer-events: none;
+}
+.checkbox-control.is-disabled .checkbox-box { box-shadow: none; }
+
+/* ── Error = Yes — red border + glyph across all states ─────────────────── */
+.checkbox-control.is-error {
+  --checkbox-stroke: var(--fill-error-base);
+  --checkbox-glyph-color: var(--text-white);
+}
+/* error brightens one step on hover / focus / pressed, like the fill ramp */
+.checkbox-control.is-error:hover,
+.checkbox-control.is-error.is-hover,
+.checkbox-control.is-error:focus-within,
+.checkbox-control.is-error.is-focused,
+.checkbox-control.is-error:active,
+.checkbox-control.is-error.is-pressed {
+  --checkbox-stroke: var(--fill-error-highlight);
+}
+/* selected / indeterminate fill the box with the solid error color */
+.checkbox-control.is-error.is-selected .checkbox-box,
+.checkbox-control.is-error.is-indeterminate .checkbox-box {
+  background: var(--checkbox-stroke);
+  border-color: transparent;
+}
+.checkbox-control.is-error:active,
+.checkbox-control.is-error.is-pressed {
+  --checkbox-halo: var(--fill-error-more-subdue);
+}
+.checkbox-control.is-error:focus-within .checkbox-box,
+.checkbox-control.is-error.is-focused .checkbox-box {
+  box-shadow: var(--checkbox-focus-ring);
+}
+
+/* Hidden native input for accessibility */
+.checkbox-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+
+/* =========================================================================
+   .checkbox — full row  (scaffold mirrors radios.css)
+   =========================================================================
+   Markup:
+     <label class="checkbox">
+       <span class="checkbox-main">
+         <span class="checkbox-controlrow">
+           <span class="checkbox-control is-selected"> … </span>
+           <span class="checkbox-label">Label</span>
+           <span class="input-accessory"> … optional cluster … </span>
+         </span>
+         <span class="checkbox-secondary">Secondary description…</span>
+       </span>
+       <span class="checkbox-error">Error message goes here</span>
+     </label>
+
+   Size:   .checkbox--lg | .checkbox--sm  → nests the matching control size
+   State:  forwarded to the control via .is-* modifiers
+   Error:  .is-error  (label + message turn red; control goes red)
+   ========================================================================= */
+.checkbox {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--checkbox-row-gap);
+  font: var(--checkbox-label-font);
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.checkbox-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--checkbox-block-gap);
+}
+
+.checkbox-controlrow {
+  display: flex;
+  align-items: center;
+  gap: var(--checkbox-control-gap);
+}
+
+.checkbox-label {
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+/* Accessory cluster — sits after the label with a wider gap. */
+.checkbox .input-accessory {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--checkbox-accessory-gap);
+  margin-left: calc(var(--checkbox-accessory-gap) - var(--checkbox-control-gap));
+}
+
+/* Secondary + error text align under the label (clear the control). */
+.checkbox-secondary {
+  padding-left: var(--checkbox-indent);
+  font: var(--checkbox-secondary-font);
+  color: var(--text-secondary);
+}
+.checkbox-error {
+  padding-left: var(--checkbox-indent);
+  font: var(--checkbox-error-font);
+  color: var(--text-error);
+}
+
+/* ── Error state — label + message red ──────────────────────────────────── */
+.checkbox.is-error .checkbox-label { color: var(--text-error); }
+
+/* ── Disabled — dim the row text ────────────────────────────────────────── */
+.checkbox.is-disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.checkbox.is-disabled .checkbox-label { color: var(--text-disabled); }
+.checkbox.is-disabled .checkbox-secondary { color: var(--text-disabled); }

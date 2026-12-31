@@ -1,0 +1,92 @@
+/* =========================================================================
+   Puzzle — Typography
+   =========================================================================
+   Two-tier token system:
+     PRIMITIVES  →  raw scale (size, weight, line-height, family).
+     SEMANTIC    →  composed roles (--font-h1, --font-body-*, etc).
+                    Components must consume SEMANTIC tokens only.
+
+   Web fonts:
+     Inter and JetBrains Mono are loaded via Google Fonts in any page that
+     imports this stylesheet via <link>. See note at the bottom.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   PRIMITIVES — font sizes (base 16px → rem)
+   ------------------------------------------------------------------------- */
+:root {
+  --font-size-10: 0.625rem;   /* 10px */
+  --font-size-12: 0.75rem;    /* 12px */
+  --font-size-13: 0.8125rem;  /* 13px */
+  --font-size-14: 0.875rem;   /* 14px */
+  --font-size-16: 1rem;       /* 16px */
+  --font-size-18: 1.125rem;   /* 18px */
+  --font-size-20: 1.25rem;    /* 20px */
+  --font-size-24: 1.5rem;     /* 24px */
+  --font-size-28: 1.75rem;    /* 28px */
+  --font-size-32: 2rem;       /* 32px */
+
+  /* ----------------------------------------------------------------------
+     PRIMITIVES — font weights
+     ---------------------------------------------------------------------- */
+  --font-weight-regular:  400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+
+  /* ----------------------------------------------------------------------
+     PRIMITIVES — line heights
+     ---------------------------------------------------------------------- */
+  --line-height-tight:   135%;  /* headings */
+  --line-height-regular: 150%;  /* body, UI text */
+
+  /* ----------------------------------------------------------------------
+     PRIMITIVES — font families
+     ---------------------------------------------------------------------- */
+  --font-family-sans: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+
+  /* ======================================================================
+     SEMANTIC TOKENS
+     Components reference these. Each is a `font` shorthand of
+     `weight size/line-height family`.
+     ====================================================================== */
+
+  /* Headings — medium weight, tight line-height */
+  --font-h1: var(--font-weight-medium) var(--font-size-32) / var(--line-height-tight) var(--font-family-sans);
+  --font-h2: var(--font-weight-medium) var(--font-size-24) / var(--line-height-tight) var(--font-family-sans);
+  --font-h3: var(--font-weight-medium) var(--font-size-18) / var(--line-height-tight) var(--font-family-sans);
+  --font-h4: var(--font-weight-medium) var(--font-size-14) / var(--line-height-tight) var(--font-family-sans);
+
+  /* Body — four sizes × two weights, regular line-height */
+  --font-body-md-regular:  var(--font-weight-regular) var(--font-size-14) / var(--line-height-regular) var(--font-family-sans);
+  --font-body-md-medium:   var(--font-weight-medium)  var(--font-size-14) / var(--line-height-regular) var(--font-family-sans);
+  --font-body-sm-regular:  var(--font-weight-regular) var(--font-size-13) / var(--line-height-regular) var(--font-family-sans);
+  --font-body-sm-medium:   var(--font-weight-medium)  var(--font-size-13) / var(--line-height-regular) var(--font-family-sans);
+  --font-body-xs-regular:  var(--font-weight-regular) var(--font-size-12) / var(--line-height-regular) var(--font-family-sans);
+  --font-body-xs-medium:   var(--font-weight-medium)  var(--font-size-12) / var(--line-height-regular) var(--font-family-sans);
+  --font-body-xxs-regular: var(--font-weight-regular) var(--font-size-10) / var(--line-height-regular) var(--font-family-sans);
+  --font-body-xxs-medium:  var(--font-weight-medium)  var(--font-size-10) / var(--line-height-regular) var(--font-family-sans);
+
+  /* Component slots */
+  --font-button-lg:    var(--font-weight-medium)  var(--font-size-14) / var(--line-height-regular) var(--font-family-sans);
+  --font-button-md:    var(--font-weight-medium)  var(--font-size-14) / var(--line-height-regular) var(--font-family-sans);
+  --font-button-sm:    var(--font-weight-medium)  var(--font-size-13) / var(--line-height-regular) var(--font-family-sans);
+  --font-form-label:   var(--font-weight-medium)  var(--font-size-14) / var(--line-height-regular) var(--font-family-sans);
+  --font-table-header: var(--font-weight-medium)  var(--font-size-12) / var(--line-height-regular) var(--font-family-sans);
+  --font-table-body:   var(--font-weight-regular) var(--font-size-13) / var(--line-height-regular) var(--font-family-sans);
+  --font-sidenav:      var(--font-weight-regular) var(--font-size-13) / var(--line-height-regular) var(--font-family-sans);
+}
+
+/* -------------------------------------------------------------------------
+   Webfont loading.
+
+   Stand-in: Inter + JetBrains Mono are pulled from Google Fonts. When the
+   real Puzzle font files arrive, drop them into fonts/ and replace this
+   import with @font-face declarations.
+
+   To keep preview cards self-contained, link this stylesheet AFTER
+   `colors.css` and `theme.css`, then place this @import at the top of any
+   page that uses these tokens.
+   ------------------------------------------------------------------------- */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap");

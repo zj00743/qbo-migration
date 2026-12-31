@@ -1,0 +1,172 @@
+/* =========================================================================
+   Puzzle — Banners
+   =========================================================================
+   Mapped from the Jigsaw "Banner" component-set (Figma file
+   A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/banners.md.
+
+   A full-width strip surfacing a contextual message: leading status icon,
+   title and/or description, an optional action Button, an optional dismiss
+   ✕. Color is driven by a semantic Type.
+
+   Component properties:
+     Type            · Info | Monetize | Warning | Success | Neutral | Security
+     Position        · Top | Inline       (same fill; placement intent only)
+     Action button   · True / False
+     Dismiss button  · True / False
+     hasIcon         · True / False
+     hasTitle?       · True / False
+     hasDescription  · True / False
+
+   Type drives the fill (--fill-{family}-more-subdue — the quietest tint) and
+   the leading icon color; title + description stay --text-primary in every
+   type. NOTE: Warning maps to the ERROR/red family (reads as an alert), not
+   the orange warning family. Neutral & Security use the neutral transparent
+   fill. Security is a special treatment (gradient shield, inline link, no
+   title / no action, Top only).
+
+   The action button reuses buttons.css (.btn--secondary.btn--sm). All values
+   reference semantic theme tokens (mode-aware). banners.css owns no primitive
+   values and no per-mode blocks.
+   ========================================================================= */
+
+:root {
+  /* ── Geometry ───────────────────────────────────────────────────────── */
+  --banner-pad:        var(--space-md);   /* 12px — padding + row gap */
+  --banner-text-gap:   var(--space-xs);   /* 4px — title ↔ description */
+  --banner-radius:     var(--radius-sm);  /* 8px — Inline corners */
+  --banner-icon-size:  1.25rem;           /* 20px leading icon */
+  --banner-dismiss:    1.5rem;            /* 24px ✕ box */
+
+  --banner-title-font: var(--font-h4);            /* 14 medium tight */
+  --banner-desc-font:  var(--font-body-md-regular);/* 14 regular */
+}
+
+/* =========================================================================
+   .banner — the row
+   =========================================================================
+   Markup:
+     <div class="banner banner--info">
+       <span class="banner-icon"> … 20px svg … </span>     (hasIcon)
+       <div class="banner-text">
+         <p class="banner-title">Default info</p>          (hasTitle?)
+         <p class="banner-desc">Lorem ipsum…</p>           (hasDescription)
+       </div>
+       <button class="btn btn--secondary btn--sm">…</button>(Action button)
+       <button class="banner-dismiss" aria-label="Dismiss">✕</button> (Dismiss)
+     </div>
+
+   Type:     .banner--{info|monetize|warning|success|neutral|security}
+   Position: .banner--inline adds rounded corners (Top is full-bleed square).
+   ========================================================================= */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--banner-pad);
+  width: 100%;
+  padding: var(--banner-pad);
+  background: var(--_banner-fill);
+  color: var(--text-primary);
+  font-family: var(--font-family-sans);
+}
+.banner--inline { border-radius: var(--banner-radius); }
+
+/* ── Leading icon ───────────────────────────────────────────────────────── */
+.banner-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--banner-icon-size);
+  height: var(--banner-icon-size);
+  flex-shrink: 0;
+  align-self: flex-start;     /* pin to top when description wraps */
+  color: var(--_banner-icon);
+}
+.banner-icon svg { width: 100%; height: 100%; display: block; }
+
+/* ── Text column ──────────────────────────────────────────────────────────
+   Flexes to fill the row; pushes action + dismiss to the trailing edge. */
+.banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--banner-text-gap);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.banner-title {
+  margin: 0;
+  font: var(--banner-title-font);
+  color: var(--text-primary);
+}
+.banner-desc {
+  margin: 0;
+  font: var(--banner-desc-font);
+  color: var(--text-primary);
+  text-wrap: pretty;
+}
+.banner-desc a {
+  color: var(--text-link);
+  text-decoration: none;
+}
+.banner-desc a:hover { text-decoration: underline; }
+
+/* ── Trailing action + dismiss ──────────────────────────────────────────── */
+.banner .btn { flex-shrink: 0; align-self: center; }
+
+.banner-dismiss {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--banner-dismiss);
+  height: var(--banner-dismiss);
+  flex-shrink: 0;
+  align-self: flex-start;
+  color: var(--icon-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  transition: color 80ms ease, background-color 80ms ease;
+}
+.banner-dismiss svg { width: 1rem; height: 1rem; display: block; }
+.banner-dismiss:hover { color: var(--icon-primary); }
+
+/* =========================================================================
+   Type — fill (--fill-{family}-more-subdue) + leading icon color
+   =========================================================================
+   Each type sets two locals consumed by .banner / .banner-icon. */
+.banner--info {
+  --_banner-fill: var(--fill-info-more-subdue);
+  --_banner-icon: var(--text-link);
+}
+.banner--monetize {
+  --_banner-fill: var(--fill-monetize-more-subdue);
+  --_banner-icon: var(--text-monetize);
+}
+/* Warning → ERROR/red family (per spec rule 3) */
+.banner--warning {
+  --_banner-fill: var(--fill-error-more-subdue);
+  --_banner-icon: var(--text-error);
+}
+.banner--success {
+  --_banner-fill: var(--fill-positive-more-subdue);
+  --_banner-icon: var(--text-positive);
+}
+.banner--neutral {
+  --_banner-fill: var(--fill-transparent-more-subdue);
+  --_banner-icon: var(--icon-primary);
+}
+.banner--security {
+  --_banner-fill: var(--fill-transparent-more-subdue);
+  --_banner-icon: var(--icon-primary);   /* fallback; gradient applied below */
+}
+
+/* =========================================================================
+   Security — special: gradient-filled shield icon
+   =========================================================================
+   The shield glyph carries its OWN inline <linearGradient> (purple→yellow,
+   matching --gradient-purple-yellow) referenced via fill="url(#…)". This is
+   more robust than background-clip on a non-text node. We only neutralize the
+   wrapper's currentColor so nothing tints over the gradient. */
+.banner--security .banner-icon { color: inherit; }

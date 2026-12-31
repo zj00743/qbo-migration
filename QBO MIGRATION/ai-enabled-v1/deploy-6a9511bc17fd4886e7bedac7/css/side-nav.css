@@ -1,0 +1,455 @@
+/* =========================================================================
+   Puzzle — Side Nav
+   =========================================================================
+   Mapped from the Jigsaw "Item" + ".Header" + ".Footer" + "Side nav"
+   component-sets (Figma file A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/side-nav.md.
+
+   The left-hand navigation rail. Four pieces:
+     Item        · a single nav row (Main item / Section / Sub item / Spacer)
+     .sidenav-header  · logo + collapse · company switcher · Add/Review
+     .sidenav-footer  · trial nudge · shortcuts search · user
+     .sidenav    · the assembled rail (240px) + a Collapsed (44px) state
+
+   A composition layer: it owns ONLY the rail chrome, the item rows, the
+   section labels, the count chip, the connector for sub-items, and the
+   collapsed behaviour. The company switcher, Add/Review, View-plans CTA,
+   shortcuts search, status Tag, and user Avatar are all REUSED components
+   (Text Field, Button, Tag, Avatar) dropped in by their own classes — never
+   redrawn here. side-nav.css adds no color tokens of its own.
+
+   Item state model (spec §States):
+     Default  transparent              · label --text-primary
+     Hover    --fill-transparent-most-subdue · label --text-highlight
+     Active   --fill-transparent-more-subdue · label --text-highlight
+   ========================================================================= */
+
+:root {
+  /* ── Rail geometry ──────────────────────────────────────────────────── */
+  --sidenav-width:        15rem;     /* 240px — expanded */
+  --sidenav-width-collapsed: 2.75rem;/* 44px — collapsed (icon-only) */
+  --sidenav-pad:          var(--space-sm);   /* 8px — rail / header / footer padding */
+
+  /* ── Item row ───────────────────────────────────────────────────────── */
+  --sidenav-item-height:  2rem;      /* 32px */
+  --sidenav-item-radius:  var(--radius-xs);
+  --sidenav-item-pad:     var(--space-sm);   /* 8px */
+  --sidenav-item-gap:     var(--space-sm);   /* 8px — icon ↔ label */
+  --sidenav-icon:         1rem;      /* 16px leading icon */
+  --sidenav-item-font:    var(--font-sidenav);          /* 13 regular */
+  --sidenav-section-font: var(--font-body-xs-regular);  /* 12 regular */
+  --sidenav-count-font:   var(--font-body-xs-medium);   /* 12 medium */
+
+  /* Sub-item indent: align the sub label under the main label
+     (pad + icon + gap = 8 + 16 + 8 = 32px). */
+  --sidenav-sub-indent:   2rem;      /* 32px */
+  --sidenav-spacer:       var(--space-md);   /* 12px vertical gap between groups */
+}
+
+/* =========================================================================
+   .sidenav — the assembled rail
+   =========================================================================
+   Markup:
+     <nav class="sidenav" data-collapsed="false">
+       <header class="sidenav-header"> … </header>
+       <div class="sidenav-items"> …Item rows… </div>
+       <footer class="sidenav-footer"> … </footer>
+     </nav>
+   ========================================================================= */
+.sidenav {
+  display: flex;
+  flex-direction: column;
+  width: var(--sidenav-width);
+  height: 100%;
+  background: var(--surface-shell-base);
+  border-right: 1px solid var(--outline-subdue);
+  color: var(--text-primary);
+  font-family: var(--font-family-sans);
+  overflow: hidden;
+  transition: width 160ms ease;
+}
+
+/* The scrollable middle — items between fixed header & footer. */
+.sidenav-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sidenav-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;            /* rows nearly flush; Spacer adds the real gaps */
+}
+
+/* =========================================================================
+   Item — a single nav row
+   =========================================================================
+   Markup (Main item):
+     <a class="sidenav-item" data-state="active">
+       <span class="sidenav-item-icon"> … svg … </span>
+       <span class="sidenav-item-label">Transactions</span>
+       <span class="sidenav-item-accessories">
+         <span class="sidenav-count">12</span>                 (Notifications)
+         <span class="tag tag--positive tag--sm"> … Beta … </span>  (Tag)
+         <span class="sidenav-item-icon sidenav-gate"> …crown… </span> (Gated)
+         <span class="sidenav-chevron"> …chevron-down… </span> (Sub-items)
+       </span>
+     </a>
+   ========================================================================= */
+.sidenav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sidenav-item-gap);
+  height: var(--sidenav-item-height);
+  padding: 0 var(--sidenav-item-pad);
+  border-radius: var(--sidenav-item-radius);
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--sidenav-item-font);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+
+.sidenav-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidenav-icon);
+  height: var(--sidenav-icon);
+  flex-shrink: 0;
+  color: var(--icon-secondary);
+}
+.sidenav-item-icon svg { width: 100%; height: 100%; display: block; }
+
+.sidenav-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidenav-item-accessories {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+}
+
+/* ── States ─────────────────────────────────────────────────────────────── */
+.sidenav-item:hover,
+.sidenav-item[data-state="hover"] {
+  background: var(--fill-transparent-most-subdue);
+  color: var(--text-highlight);
+}
+.sidenav-item[data-state="active"],
+.sidenav-item.is-active {
+  background: var(--fill-transparent-more-subdue);
+  color: var(--text-highlight);
+}
+/* Active / hover lift the leading icon to match the label. */
+.sidenav-item:hover .sidenav-item-icon,
+.sidenav-item[data-state="hover"] .sidenav-item-icon,
+.sidenav-item[data-state="active"] .sidenav-item-icon,
+.sidenav-item.is-active .sidenav-item-icon { color: var(--icon-highlight); }
+
+/* ── Notification count chip ────────────────────────────────────────────── */
+.sidenav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.125rem;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-xs);
+  background: var(--fill-transparent-more-subdue);
+  font: var(--sidenav-count-font);
+  color: var(--text-primary);
+}
+
+/* ── Gated crown ────────────────────────────────────────────────────────── */
+.sidenav-gate { color: var(--icon-monetize); }   /* premium → monetize family */
+
+/* ── Sub-items expand chevron (rotates with Expansion) ──────────────────── */
+.sidenav-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidenav-icon);
+  height: var(--sidenav-icon);
+  flex-shrink: 0;
+  color: var(--icon-tertiary);
+  transition: transform 140ms ease;
+}
+.sidenav-chevron svg { width: 100%; height: 100%; display: block; }
+/* Default glyph points down (Close). Open rotates it up 180°. */
+.sidenav-item[data-expansion="open"] .sidenav-chevron { transform: rotate(180deg); }
+
+/* =========================================================================
+   Item — Section label (quiet group divider, non-interactive)
+   ========================================================================= */
+.sidenav-section {
+  display: flex;
+  align-items: center;
+  height: var(--sidenav-item-height);
+  padding: 0 var(--sidenav-item-pad);
+  font: var(--sidenav-section-font);   /* 12 regular */
+  color: var(--text-secondary);
+  cursor: default;
+  user-select: none;
+}
+
+/* =========================================================================
+   Item — Spacer (thin vertical gap between groups)
+   ========================================================================= */
+.sidenav-spacer { height: var(--sidenav-spacer); flex-shrink: 0; }
+
+/* =========================================================================
+   Item — Sub item (indented, under an expanded Main item)
+   =========================================================================
+   A leading connector line + label. Reuses the row's state model. */
+.sidenav-subitems {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sidenav-subitem {
+  display: flex;
+  align-items: center;
+  gap: var(--sidenav-item-gap);
+  height: var(--sidenav-item-height);
+  padding: 0 var(--sidenav-item-pad) 0 var(--sidenav-sub-indent);
+  border-radius: var(--sidenav-item-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--sidenav-item-font);
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+/* connector line running through the indent column */
+.sidenav-subitems::before {
+  content: "";
+  position: absolute;
+  margin-left: calc(var(--sidenav-item-pad) + (var(--sidenav-icon) / 2));
+  width: 1px;
+  /* drawn per-instance via the wrapper; see .sidenav-subitems positioning */
+}
+.sidenav-subitem::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--sidenav-item-pad) + (var(--sidenav-icon) / 2));
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--outline-subdue);
+}
+.sidenav-subitem-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sidenav-subitem:hover,
+.sidenav-subitem[data-state="hover"] {
+  background: var(--fill-transparent-most-subdue);
+  color: var(--text-highlight);
+}
+.sidenav-subitem[data-state="active"],
+.sidenav-subitem.is-active {
+  background: var(--fill-transparent-more-subdue);
+  color: var(--text-highlight);
+}
+.sidenav-subitem .sidenav-item-accessories { margin-left: auto; }
+
+/* =========================================================================
+   .sidenav-header — logo + collapse · company switcher · Add/Review
+   =========================================================================
+   Markup:
+     <header class="sidenav-header">
+       <div class="sidenav-logo-row">
+         <span class="sidenav-logo"> … Puzzle … </span>
+         <button class="sidenav-collapse" aria-label="Collapse">«</button>
+       </div>
+       <span class="text-input text-input--md sidenav-switcher"> … </span>  (Text Field)
+       <button class="btn btn--secondary btn--md sidenav-cta"> … </button>  (Button)
+     </header>
+   ========================================================================= */
+.sidenav-header {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--sidenav-pad);
+  border-bottom: 1px solid var(--outline-subdue);
+}
+.sidenav-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--sidenav-item-height);
+  padding: 0 var(--space-xs);
+}
+.sidenav-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font: var(--font-h4);             /* 14 medium */
+  color: var(--text-primary);
+}
+.sidenav-logo-mark {
+  display: inline-flex;
+  width: 1.25rem; height: 1.25rem;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sidenav-logo-mark svg { width: 100%; height: 100%; display: block; }
+
+.sidenav-collapse {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidenav-icon);
+  height: var(--sidenav-icon);
+  color: var(--icon-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  transition: color 80ms ease;
+}
+.sidenav-collapse svg { width: 100%; height: 100%; display: block; }
+.sidenav-collapse:hover { color: var(--icon-primary); }
+
+/* The company switcher reuses .text-input — full width inside the header. */
+.sidenav-switcher { width: 100%; }
+.sidenav-cta { width: 100%; }
+
+/* =========================================================================
+   .sidenav-footer — trial nudge · shortcuts search · user
+   =========================================================================
+   Sits on --surface-shell-base with a 24px backdrop blur, anchoring the foot. */
+.sidenav-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--sidenav-pad);
+  border-top: 1px solid var(--outline-subdue);
+  background: var(--surface-shell-base);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Trial nudge — crown + copy + Monetize CTA */
+.sidenav-trial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--fill-transparent-most-subdue);
+}
+.sidenav-trial-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font: var(--font-sidenav);        /* 13 */
+  color: var(--text-primary);
+}
+.sidenav-trial-head .sidenav-item-icon { color: var(--icon-monetize); margin-top: 1px; }
+.sidenav-trial .btn { width: 100%; }   /* the View-plans Monetize button */
+
+/* Shortcuts search — reuses a search-field look (.text-input-style) + ⌘K cap */
+.sidenav-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--sidenav-item-height);
+  padding: 0 var(--space-sm);
+  border-radius: var(--sidenav-item-radius);
+  background: var(--fill-transparent-more-subdue);
+  color: var(--text-secondary);
+  cursor: text;
+}
+.sidenav-shortcuts-icon {
+  display: inline-flex;
+  width: var(--sidenav-icon); height: var(--sidenav-icon);
+  flex-shrink: 0;
+  color: var(--icon-tertiary);
+}
+.sidenav-shortcuts-icon svg { width: 100%; height: 100%; display: block; }
+.sidenav-shortcuts-label { flex: 1 1 auto; font: var(--font-body-md-regular); }  /* 14 */
+.sidenav-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-xs);
+  background: var(--fill-transparent-more-subdue);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+/* User row — Avatar + name (Avatar reused) */
+.sidenav-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--sidenav-item-height);
+  padding: 0 var(--space-sm);
+  border-radius: var(--sidenav-item-radius);
+  cursor: pointer;
+  transition: background-color 80ms ease;
+}
+.sidenav-user:hover { background: var(--fill-transparent-most-subdue); }
+.sidenav-user-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--font-sidenav);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================================
+   Collapsed state — 44px icon-only rail
+   =========================================================================
+   data-collapsed="true" narrows the rail and hides every text-bearing part,
+   leaving the leading icons centered. */
+.sidenav[data-collapsed="true"] { width: var(--sidenav-width-collapsed); }
+
+.sidenav[data-collapsed="true"] .sidenav-item-label,
+.sidenav[data-collapsed="true"] .sidenav-item-accessories,
+.sidenav[data-collapsed="true"] .sidenav-section,
+.sidenav[data-collapsed="true"] .sidenav-subitems,
+.sidenav[data-collapsed="true"] .sidenav-logo,
+.sidenav[data-collapsed="true"] .sidenav-switcher,
+.sidenav[data-collapsed="true"] .sidenav-cta,
+.sidenav[data-collapsed="true"] .sidenav-trial,
+.sidenav[data-collapsed="true"] .sidenav-shortcuts-label,
+.sidenav[data-collapsed="true"] .sidenav-kbd,
+.sidenav[data-collapsed="true"] .sidenav-user-name {
+  display: none;
+}
+
+/* Center the icons in the narrow rail. */
+.sidenav[data-collapsed="true"] .sidenav-item,
+.sidenav[data-collapsed="true"] .sidenav-shortcuts,
+.sidenav[data-collapsed="true"] .sidenav-user {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+  gap: 0;
+}
+.sidenav[data-collapsed="true"] .sidenav-logo-row { justify-content: center; }
+.sidenav[data-collapsed="true"] .sidenav-item-icon { color: var(--icon-secondary); }

@@ -1,0 +1,154 @@
+/* =========================================================================
+   Puzzle — Color Scale (primitives only)
+   =========================================================================
+   The complete primitive palette. No roles, no states, no usage —
+   just raw values. Every semantic token in theme.css must resolve to
+   one of these.
+
+   Rules:
+   1. This is the only file where hex / rgba values live.
+   2. Components must NEVER reference scale tokens directly — go through
+      semantic tokens defined in theme.css.
+   3. Each hue is anchored at step 500; 100–400 and 600–900 are derived
+      via color-mix(), so changing a 500 recomputes the entire ramp.
+   ========================================================================= */
+
+:root {
+  /* -----------------------------------------------------------------------
+     HUES — base values (step 500)
+     ----------------------------------------------------------------------- */
+  --green-500:  #50FAAB;
+  --blue-500:   #63C5FF;
+  --yellow-500: #F7DB60;
+  --orange-500: #FC7413;
+  --red-500:    #E7366C;
+  --pink-500:   #FF63EF;
+  --purple-500: #C08FEE;
+
+  /* -----------------------------------------------------------------------
+     HUES — derived steps
+     100–400 mix toward white; 600–900 mix toward black.
+     ----------------------------------------------------------------------- */
+
+  /* Green */
+  --green-100: color-mix(in srgb, var(--green-500) 20%, white);
+  --green-200: color-mix(in srgb, var(--green-500) 40%, white);
+  --green-300: color-mix(in srgb, var(--green-500) 60%, white);
+  --green-400: color-mix(in srgb, var(--green-500) 80%, white);
+  --green-600: color-mix(in srgb, var(--green-500) 80%, black);
+  --green-700: color-mix(in srgb, var(--green-500) 60%, black);
+  --green-800: color-mix(in srgb, var(--green-500) 40%, black);
+  --green-900: color-mix(in srgb, var(--green-500) 20%, black);
+
+  /* Blue */
+  --blue-100: color-mix(in srgb, var(--blue-500) 20%, white);
+  --blue-200: color-mix(in srgb, var(--blue-500) 40%, white);
+  --blue-300: color-mix(in srgb, var(--blue-500) 60%, white);
+  --blue-400: color-mix(in srgb, var(--blue-500) 80%, white);
+  --blue-600: color-mix(in srgb, var(--blue-500) 80%, black);
+  --blue-700: color-mix(in srgb, var(--blue-500) 60%, black);
+  --blue-800: color-mix(in srgb, var(--blue-500) 40%, black);
+  --blue-900: color-mix(in srgb, var(--blue-500) 20%, black);
+
+  /* Yellow */
+  --yellow-100: color-mix(in srgb, var(--yellow-500) 20%, white);
+  --yellow-200: color-mix(in srgb, var(--yellow-500) 40%, white);
+  --yellow-300: color-mix(in srgb, var(--yellow-500) 60%, white);
+  --yellow-400: color-mix(in srgb, var(--yellow-500) 80%, white);
+  --yellow-600: color-mix(in srgb, var(--yellow-500) 80%, black);
+  --yellow-700: color-mix(in srgb, var(--yellow-500) 60%, black);
+  --yellow-800: color-mix(in srgb, var(--yellow-500) 40%, black);
+  --yellow-900: color-mix(in srgb, var(--yellow-500) 20%, black);
+
+  /* Orange */
+  --orange-100: color-mix(in srgb, var(--orange-500) 20%, white);
+  --orange-200: color-mix(in srgb, var(--orange-500) 40%, white);
+  --orange-300: color-mix(in srgb, var(--orange-500) 60%, white);
+  --orange-400: color-mix(in srgb, var(--orange-500) 80%, white);
+  --orange-600: color-mix(in srgb, var(--orange-500) 80%, black);
+  --orange-700: color-mix(in srgb, var(--orange-500) 60%, black);
+  --orange-800: color-mix(in srgb, var(--orange-500) 40%, black);
+  --orange-900: color-mix(in srgb, var(--orange-500) 20%, black);
+
+  /* Red */
+  --red-100: color-mix(in srgb, var(--red-500) 20%, white);
+  --red-200: color-mix(in srgb, var(--red-500) 40%, white);
+  --red-300: color-mix(in srgb, var(--red-500) 60%, white);
+  --red-400: color-mix(in srgb, var(--red-500) 80%, white);
+  --red-600: color-mix(in srgb, var(--red-500) 80%, black);
+  --red-700: color-mix(in srgb, var(--red-500) 60%, black);
+  --red-800: color-mix(in srgb, var(--red-500) 40%, black);
+  --red-900: color-mix(in srgb, var(--red-500) 20%, black);
+
+  /* Pink */
+  --pink-100: color-mix(in srgb, var(--pink-500) 20%, white);
+  --pink-200: color-mix(in srgb, var(--pink-500) 40%, white);
+  --pink-300: color-mix(in srgb, var(--pink-500) 60%, white);
+  --pink-400: color-mix(in srgb, var(--pink-500) 80%, white);
+  --pink-600: color-mix(in srgb, var(--pink-500) 80%, black);
+  --pink-700: color-mix(in srgb, var(--pink-500) 60%, black);
+  --pink-800: color-mix(in srgb, var(--pink-500) 40%, black);
+  --pink-900: color-mix(in srgb, var(--pink-500) 20%, black);
+
+  /* Purple */
+  --purple-100: color-mix(in srgb, var(--purple-500) 20%, white);
+  --purple-200: color-mix(in srgb, var(--purple-500) 40%, white);
+  --purple-300: color-mix(in srgb, var(--purple-500) 60%, white);
+  --purple-400: color-mix(in srgb, var(--purple-500) 80%, white);
+  --purple-600: color-mix(in srgb, var(--purple-500) 80%, black);
+  --purple-700: color-mix(in srgb, var(--purple-500) 60%, black);
+  --purple-800: color-mix(in srgb, var(--purple-500) 40%, black);
+  --purple-900: color-mix(in srgb, var(--purple-500) 20%, black);
+
+  /* -----------------------------------------------------------------------
+     BLACK — solid + alpha ramp.
+     Convention: label ÷ 10 = percent. --black-900 = 90%, --black-25 = 2.5%.
+     ----------------------------------------------------------------------- */
+  --black:     #000000;
+  --black-900: rgb(0 0 0 / 0.90);
+  --black-800: rgb(0 0 0 / 0.80);
+  --black-700: rgb(0 0 0 / 0.70);
+  --black-600: rgb(0 0 0 / 0.60);
+  --black-500: rgb(0 0 0 / 0.50);
+  --black-400: rgb(0 0 0 / 0.40);
+  --black-300: rgb(0 0 0 / 0.30);
+  --black-200: rgb(0 0 0 / 0.20);
+  --black-100: rgb(0 0 0 / 0.10);
+  --black-50:  rgb(0 0 0 / 0.05);
+  --black-25:  rgb(0 0 0 / 0.025);
+
+  /* -----------------------------------------------------------------------
+     WHITE — solid + alpha ramp. Same label ÷ 10 = percent convention.
+     ----------------------------------------------------------------------- */
+  --white:     #FFFFFF;
+  --white-900: rgb(255 255 255 / 0.90);
+  --white-800: rgb(255 255 255 / 0.80);
+  --white-700: rgb(255 255 255 / 0.70);
+  --white-600: rgb(255 255 255 / 0.60);
+  --white-500: rgb(255 255 255 / 0.50);
+  --white-400: rgb(255 255 255 / 0.40);
+  --white-300: rgb(255 255 255 / 0.30);
+  --white-200: rgb(255 255 255 / 0.20);
+  --white-100: rgb(255 255 255 / 0.10);
+  --white-50:  rgb(255 255 255 / 0.05);
+  --white-25:  rgb(255 255 255 / 0.025);
+
+  /* -----------------------------------------------------------------------
+     NEUTRAL — tinted dark surface values plus a partial gray ramp.
+     `--neutral` (#121221) is the shell base (deepest app background);
+     `--neutral-subdue` / `--neutral-900` (#171629, same value) is the
+     panel base. The numbered steps back the --fill-inverted-* ramp in
+     theme.css. Steps 300/500/700 are intentionally absent — only the
+     values the inverted ramp consumes are defined. Explicit hex, not
+     derived: these are hand-tuned cool grays, not a uniform mix.
+     ----------------------------------------------------------------------- */
+  --neutral:        #121221;   /* shell base */
+  --neutral-subdue: #171629;   /* panel base (= --neutral-900) */
+
+  --neutral-100: #e8e8ea;
+  --neutral-200: #d1d0d4;
+  --neutral-400: #a2a2a9;
+  --neutral-600: #74737f;
+  --neutral-800: #2e2d3e;
+  --neutral-900: #171629;      /* alias of --neutral-subdue for a continuous scale */
+}

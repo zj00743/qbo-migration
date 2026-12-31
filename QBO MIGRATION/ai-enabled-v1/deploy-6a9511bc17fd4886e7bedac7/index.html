@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="css/colors.css">
+<link rel="stylesheet" href="css/sizes.css">
+<link rel="stylesheet" href="css/radius.css">
+<link rel="stylesheet" href="css/spacing.css">
+<link rel="stylesheet" href="css/shadow.css">
+<link rel="stylesheet" href="css/typography.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/buttons.css">
+<link rel="stylesheet" href="css/tags.css">
+<link rel="stylesheet" href="css/banners.css">
+<link rel="stylesheet" href="css/side-nav.css">
+<link rel="stylesheet" href="css/tabs.css">
+<link rel="stylesheet" href="css/title-bar.css">
+<link rel="stylesheet" href="css/progress-bar.css">
+<link rel="stylesheet" href="css/table.css">
+<link rel="stylesheet" href="css/text-fields.css">
+<link rel="stylesheet" href="css/radios.css">
+<link rel="stylesheet" href="css/checkboxes.css">
+<link rel="stylesheet" href="css/switches.css">
+<link rel="stylesheet" href="css/avatars.css">
+<link rel="stylesheet" href="css/segmented-controls.css">
+<link rel="stylesheet" href="css/step-flow.css">
+<link rel="stylesheet" href="css/toast.css">
+<link rel="stylesheet" href="css/metric-card.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  a{color:var(--text-link);text-decoration:none}
+  a:hover{color:var(--text-link-hover)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes drawerIn{from{transform:translateX(24px);opacity:.4}to{transform:translateX(0);opacity:1}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .flow-scroll::-webkit-scrollbar{width:10px}
+  .flow-scroll::-webkit-scrollbar-thumb{background:var(--fill-transparent-subdue);border-radius:8px}
+  .stepflow-content{flex-direction:column}
+</style>
+</helmet>
+<div data-theme="light" style="display:flex;height:100vh;width:100%;background:var(--surface-shell-base);color:var(--text-primary);font-family:var(--font-family-sans);overflow:hidden">
+
+  <nav class="sidenav" data-collapsed="false">
+    <header class="sidenav-header">
+      <div class="sidenav-logo-row">
+        <span class="sidenav-logo"><span class="sidenav-logo-mark" style="background:#0f1115;color:#7ef2b0;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px">P</span>Puzzle</span>
+        <button class="sidenav-collapse" aria-label="Collapse"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4L5.5 8l4 4M12 4L8 8l4 4"></path></svg></button>
+      </div>
+      <span class="text-input text-input--md sidenav-switcher"><span class="text-input-lead"><span class="text-input-value" style="color:var(--text-primary)">Demo</span></span><span class="text-input-trail"><span class="accessory accessory--right"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></span></span></span>
+      <button class="btn btn--secondary btn--md sidenav-cta"><span class="btn-label">Add / Review</span></button>
+    </header>
+    <div class="sidenav-items">
+      <div class="sidenav-section">Home</div>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="5" height="5" rx="1"></rect><rect x="9" y="2" width="5" height="5" rx="1"></rect><rect x="2" y="9" width="5" height="5" rx="1"></rect><rect x="9" y="9" width="5" height="5" rx="1"></rect></svg></span><span class="sidenav-item-label">Dashboard</span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2 9l1.5-5.5h9L14 9v3.5a1 1 0 01-1 1H3a1 1 0 01-1-1V9z"></path><path d="M2 9h3l1 1.5h4L11 9h3"></path></svg></span><span class="sidenav-item-label">Inbox</span><span class="sidenav-item-accessories"><span class="sidenav-count">6</span></span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v7m0 0l3-3m-3 3L5 6"></path><path d="M2.5 11.5v1a1 1 0 001 1h9a1 1 0 001-1v-1"></path></svg></span><span class="sidenav-item-label">Downloads</span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13V3"></path><path d="M2 13h12"></path><path d="M4.5 10l2.5-3 2 2 3-4"></path></svg></span><span class="sidenav-item-label">Analysis</span><span class="sidenav-item-accessories"><span class="sidenav-chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></span></span></a>
+      <div class="sidenav-spacer"></div>
+      <div class="sidenav-section">AI Suite <span class="tag tag--innovative tag--sm" style="margin-left:6px"><span class="tag-content"><span class="tag-label">New</span></span></span></div>
+      <a class="sidenav-item"><span class="sidenav-item-icon" style="color:var(--icon-special)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.3 3.7L13 6l-3.7 1.3L8 11 6.7 7.3 3 6l3.7-1.3z"></path></svg></span><span class="sidenav-item-label">Chat</span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="5.5" cy="6" r="2.2"></circle><circle cx="10.5" cy="6" r="2.2"></circle><path d="M2.5 13c.5-2 1.7-3 3-3M13.5 13c-.5-2-1.7-3-3-3"></path></svg></span><span class="sidenav-item-label">Cowork</span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"></circle><path d="M5.5 8l1.7 1.7L10.8 6"></path></svg></span><span class="sidenav-item-label">Close</span></a>
+      <div class="sidenav-spacer"></div>
+      <div class="sidenav-section">Accounting</div>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 4.5h7M3 8h7M3 11.5h5"></path><path d="M12 4l1 1 1.5-1.5"></path></svg></span><span class="sidenav-item-label">Close checklist</span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8l-2-2M13 11H5l2 2"></path></svg></span><span class="sidenav-item-label">Transactions</span><span class="sidenav-item-accessories"><span class="sidenav-chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></span></span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4 2h6l2.5 2.5V14H4z"></path><path d="M6 6h4M6 8.5h4M6 11h2.5"></path></svg></span><span class="sidenav-item-label">Accounting</span><span class="sidenav-item-accessories"><span class="sidenav-chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></span></span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12l3-4 2.5 2 3.5-5"></path><path d="M11 5h2.5v2.5"></path></svg></span><span class="sidenav-item-label">Revenue</span><span class="sidenav-item-accessories"><span class="sidenav-chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></span></span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2C6 4.5 5 6 5 8a3 3 0 006 0c0-2-1-3.5-3-6z"></path></svg></span><span class="sidenav-item-label">Expenses</span><span class="sidenav-item-accessories"><span class="sidenav-chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></span></span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="5" r="2.3"></circle><path d="M3 13c0-2.4 2.2-4 5-4s5 1.6 5 4"></path></svg></span><span class="sidenav-item-label">Payroll</span></a>
+      <div class="sidenav-spacer"></div>
+      <div class="sidenav-section">Company</div>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"></circle><path d="M8 5.5v3M8 10.7h.01"></path></svg></span><span class="sidenav-item-label">Support</span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 3v3M10 3v3M5 6h6l-.5 5.5a1 1 0 01-1 .9H6.5a1 1 0 01-1-.9z"></path></svg></span><span class="sidenav-item-label">Integrations</span></a>
+      <a class="sidenav-item" data-state="active" data-expansion="open"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2"></circle><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"></path></svg></span><span class="sidenav-item-label">Settings</span><span class="sidenav-item-accessories"><span class="sidenav-chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></span></span></a>
+      <div class="sidenav-subitems">
+        <a class="sidenav-subitem is-active"><span class="sidenav-subitem-label">Company</span></a>
+        <a class="sidenav-subitem"><span class="sidenav-subitem-label">Billing</span></a>
+        <a class="sidenav-subitem"><span class="sidenav-subitem-label">Accounting</span></a>
+        <a class="sidenav-subitem"><span class="sidenav-subitem-label">Notifications</span></a>
+        <a class="sidenav-subitem"><span class="sidenav-subitem-label">Chat</span></a>
+      </div>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M3 3h7l3 3v7H3z"></path><path d="M6 3v4h4"></path></svg></span><span class="sidenav-item-label">Tax incentives</span></a>
+      <a class="sidenav-item"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="2.5" y="6" width="11" height="7.5" rx="1"></rect><path d="M2 6h12M8 6v7.5M8 6c-1.5-3-4-2.5-4-1s2.5 1 4 1zM8 6c1.5-3 4-2.5 4-1s-2.5 1-4 1z"></path></svg></span><span class="sidenav-item-label">Perks &amp; rewards</span><span class="sidenav-item-accessories"><span class="sidenav-item-icon" style="width:14px;height:14px"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3L7 9"></path></svg></span></span></a>
+    </div>
+    <footer class="sidenav-footer">
+      <div class="sidenav-trial">
+        <div class="sidenav-trial-head"><span class="sidenav-item-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 5l3 2 3-4 3 4 3-2-1 7H3z"></path></svg></span><span>14 days left on your free trial</span></div>
+        <button class="btn btn--monetize btn--sm"><span class="btn-label">View plans</span></button>
+      </div>
+      <div class="sidenav-shortcuts"><span class="sidenav-shortcuts-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"></circle><path d="M10.5 10.5L14 14"></path></svg></span><span class="sidenav-shortcuts-label">Shortcuts</span><span class="sidenav-kbd">⌘K</span></div>
+      <div class="sidenav-user"><span class="avatar avatar--md avatar--info">JZ</span><span class="sidenav-user-name">Jian Zhang</span></div>
+    </footer>
+  </nav>
+
+  <div style="flex:1 1 auto;display:flex;flex-direction:column;min-width:0;background:var(--surface-shell-base)">
+    <header class="title-bar"><nav class="title-breadcrumb"><span class="crumb">Company settings</span></nav></header>
+    <div class="tab-group" style="padding-left:32px;padding-right:32px;flex-shrink:0">
+      <button class="tab-toggle"><span class="tab-label">General</span></button>
+      <button class="tab-toggle"><span class="tab-label">Users</span></button>
+      <button class="tab-toggle"><span class="tab-label">Accounting firms</span></button>
+      <button class="tab-toggle is-selected"><span class="tab-label">Historical books</span></button>
+      <button class="tab-toggle"><span class="tab-label">Data</span></button>
+    </div>
+
+    <div class="flow-scroll" style="flex:1 1 auto;overflow-y:auto;min-height:0">
+      <div style="max-width:820px;margin:0 auto;padding:24px 32px 96px;width:100%">
+
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:20px;flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <h1 style="margin:0;font:var(--font-h2);color:var(--text-highlight)">Move your books from QuickBooks</h1>
+            <p style="margin:0;font:var(--font-body-md-regular);color:var(--text-secondary);max-width:620px;text-wrap:pretty">Connection to live books in Puzzle — self-serve, in under 15 minutes.&nbsp;</p>
+          </div>
+          
+        </div>
+
+        <div class="stepflow">
+
+          <!-- STEP 1 -->
+          <div class="stepflow-item" data-order="first" data-open="true">
+            <div class="stepflow-rail">
+              <span class="stepflow-connector stepflow-connector--top"></span>
+              <sc-if value="{{ steps.s1.done }}" hint-placeholder-val="{{ false }}"><span class="stepflow-indicator" style="border-color:var(--outline-positive);color:var(--text-positive)"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span></sc-if>
+              <sc-if value="{{ steps.s1.pending }}" hint-placeholder-val="{{ true }}"><span class="stepflow-indicator">1</span></sc-if>
+              <span class="stepflow-connector stepflow-connector--bottom"></span>
+            </div>
+            <div class="stepflow-body">
+              <div class="stepflow-header" style="cursor: {{ steps.s1.cursor }}" onClick="{{ steps.s1.nav }}">
+                <span class="stepflow-title">Connect QuickBooks Online</span>
+                <sc-if value="{{ steps.s1.done }}" hint-placeholder-val="{{ false }}"><span class="tag tag--positive tag--sm"><span class="tag-dot tag-dot--positive"></span><span class="tag-content"><span class="tag-label">Done</span></span></span></sc-if>
+                
+              </div>
+              <p class="stepflow-desc">Authorize a direct, read-only connection to your books — nothing in QuickBooks changes.</p>
+              <div class="stepflow-content"><div style="flex:1 1 auto;width:100%"><button class="{{ steps.s1.ctaClass }}" onClick="{{ steps.s1.openPanel }}"><span class="btn-label">{{ steps.s1.ctaLabel }}</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div></div>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="stepflow-item" data-order="middle" data-open="true">
+            <div class="stepflow-rail">
+              <span class="stepflow-connector stepflow-connector--top"></span>
+              <sc-if value="{{ steps.s2.done }}" hint-placeholder-val="{{ false }}"><span class="stepflow-indicator" style="border-color:var(--outline-positive);color:var(--text-positive)"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span></sc-if>
+              <sc-if value="{{ steps.s2.pending }}" hint-placeholder-val="{{ true }}"><span class="stepflow-indicator">2</span></sc-if>
+              <span class="stepflow-connector stepflow-connector--bottom"></span>
+            </div>
+            <div class="stepflow-body">
+              <div class="stepflow-header" style="cursor: {{ steps.s2.cursor }}" onClick="{{ steps.s2.nav }}">
+                <span class="stepflow-title">Set up your migration</span>
+                <sc-if value="{{ steps.s2.done }}" hint-placeholder-val="{{ false }}"><span class="tag tag--positive tag--sm"><span class="tag-dot tag-dot--positive"></span><span class="tag-content"><span class="tag-label">Done</span></span></span></sc-if>
+                
+              </div>
+              <p class="stepflow-desc">Confirm when Puzzle takes over — we derived the dates and reporting basis for you.</p>
+              <div class="stepflow-content"><div style="flex:1 1 auto;width:100%"><button class="{{ steps.s2.ctaClass }}" onClick="{{ steps.s2.openPanel }}"><span class="btn-label">{{ steps.s2.ctaLabel }}</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div></div>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="stepflow-item" data-order="middle" data-open="true">
+            <div class="stepflow-rail">
+              <span class="stepflow-connector stepflow-connector--top"></span>
+              <sc-if value="{{ steps.s3.done }}" hint-placeholder-val="{{ false }}"><span class="stepflow-indicator" style="border-color:var(--outline-positive);color:var(--text-positive)"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span></sc-if>
+              <sc-if value="{{ steps.s3.pending }}" hint-placeholder-val="{{ true }}"><span class="stepflow-indicator">3</span></sc-if>
+              <span class="stepflow-connector stepflow-connector--bottom"></span>
+            </div>
+            <div class="stepflow-body">
+              <div class="stepflow-header" style="cursor: {{ steps.s3.cursor }}" onClick="{{ steps.s3.nav }}">
+                <span class="stepflow-title">Bring your books into Puzzle</span>
+                <sc-if value="{{ steps.s3.done }}" hint-placeholder-val="{{ false }}"><span class="tag tag--positive tag--sm"><span class="tag-dot tag-dot--positive"></span><span class="tag-content"><span class="tag-label">Done</span></span></span></sc-if>
+                
+              </div>
+              <p class="stepflow-desc">Puzzle pulls your data, builds your accounts and mappings, and generates history — you just watch.</p>
+              <div class="stepflow-content"><div style="flex:1 1 auto;width:100%"><button class="{{ steps.s3.ctaClass }}" onClick="{{ steps.s3.openPanel }}"><span class="btn-label">{{ steps.s3.ctaLabel }}</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div></div>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="stepflow-item" data-order="middle" data-open="true">
+            <div class="stepflow-rail">
+              <span class="stepflow-connector stepflow-connector--top"></span>
+              <sc-if value="{{ steps.s4.done }}" hint-placeholder-val="{{ false }}"><span class="stepflow-indicator" style="border-color:var(--outline-positive);color:var(--text-positive)"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span></sc-if>
+              <sc-if value="{{ steps.s4.pending }}" hint-placeholder-val="{{ true }}"><span class="stepflow-indicator">4</span></sc-if>
+              <span class="stepflow-connector stepflow-connector--bottom"></span>
+            </div>
+            <div class="stepflow-body">
+              <div class="stepflow-header" style="cursor: {{ steps.s4.cursor }}" onClick="{{ steps.s4.nav }}">
+                <span class="stepflow-title">Review your chart of accounts</span>
+                <sc-if value="{{ steps.s4.done }}" hint-placeholder-val="{{ false }}"><span class="tag tag--positive tag--sm"><span class="tag-dot tag-dot--positive"></span><span class="tag-content"><span class="tag-label">Done</span></span></span></sc-if>
+                
+              </div>
+              <p class="stepflow-desc">See QuickBooks and Puzzle side by side, and confirm the handful of accounts we weren't fully sure about.</p>
+              <div class="stepflow-content"><div style="flex:1 1 auto;width:100%"><button class="{{ steps.s4.ctaClass }}" onClick="{{ steps.s4.openPanel }}"><span class="btn-label">{{ steps.s4.ctaLabel }}</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div></div>
+            </div>
+          </div>
+
+          <!-- STEP 5 -->
+          <div class="stepflow-item" data-order="middle" data-open="true">
+            <div class="stepflow-rail">
+              <span class="stepflow-connector stepflow-connector--top"></span>
+              <sc-if value="{{ steps.s5.done }}" hint-placeholder-val="{{ false }}"><span class="stepflow-indicator" style="border-color:var(--outline-positive);color:var(--text-positive)"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span></sc-if>
+              <sc-if value="{{ steps.s5.pending }}" hint-placeholder-val="{{ true }}"><span class="stepflow-indicator">5</span></sc-if>
+              <span class="stepflow-connector stepflow-connector--bottom"></span>
+            </div>
+            <div class="stepflow-body">
+              <div class="stepflow-header" style="cursor: {{ steps.s5.cursor }}" onClick="{{ steps.s5.nav }}">
+                <span class="stepflow-title">Review historical journal entries</span>
+                <sc-if value="{{ steps.s5.done }}" hint-placeholder-val="{{ false }}"><span class="tag tag--positive tag--sm"><span class="tag-dot tag-dot--positive"></span><span class="tag-content"><span class="tag-label">Done</span></span></span></sc-if>
+                
+              </div>
+              <p class="stepflow-desc">Check that your Puzzle trial balance ties out to QuickBooks — to the penny.</p>
+              <div class="stepflow-content"><div style="flex:1 1 auto;width:100%"><button class="{{ steps.s5.ctaClass }}" onClick="{{ steps.s5.openPanel }}"><span class="btn-label">{{ steps.s5.ctaLabel }}</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div></div>
+            </div>
+          </div>
+
+          <!-- STEP 6 -->
+          <div class="stepflow-item" data-order="last" data-open="true">
+            <div class="stepflow-rail">
+              <span class="stepflow-connector stepflow-connector--top"></span>
+              <sc-if value="{{ steps.s6.done }}" hint-placeholder-val="{{ false }}"><span class="stepflow-indicator" style="border-color:var(--outline-positive);color:var(--text-positive)"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span></sc-if>
+              <sc-if value="{{ steps.s6.pending }}" hint-placeholder-val="{{ true }}"><span class="stepflow-indicator">6</span></sc-if>
+              <span class="stepflow-connector stepflow-connector--bottom"></span>
+            </div>
+            <div class="stepflow-body">
+              <div class="stepflow-header" style="cursor: {{ steps.s6.cursor }}" onClick="{{ steps.s6.nav }}"><span class="stepflow-title">Complete</span><sc-if value="{{ steps.s6.done }}" hint-placeholder-val="{{ false }}"><span class="tag tag--positive tag--sm"><span class="tag-dot tag-dot--positive"></span><span class="tag-content"><span class="tag-label">Done</span></span></span></sc-if></div>
+              <p class="stepflow-desc">Books live in Puzzle, ready to start closing.</p>
+              <div class="stepflow-content"><div style="flex:1 1 auto;width:100%"><button class="{{ steps.s6.ctaClass }}" onClick="{{ steps.s6.openPanel }}"><span class="btn-label">{{ steps.s6.ctaLabel }}</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SIDE PANEL (task drawer) ============ -->
+  <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closePanel }}" style="position:fixed;inset:0;background:rgba(10,10,20,.38);z-index:60;animation:fadeIn 140ms ease"></div>
+    <aside style="position:fixed;top:0;right:0;bottom:0;width:min(1040px,95vw);background:var(--surface-panel-base);z-index:61;box-shadow:-24px 0 60px rgba(0,0,0,.22);display:flex;flex-direction:column;border-left:1px solid var(--outline-subdue);animation:drawerIn 180ms cubic-bezier(.3,.7,.4,1)">
+      <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-bottom:1px solid var(--outline-subdue);flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="font:var(--font-body-xs-medium);color:var(--text-tertiary);white-space:nowrap">{{ panelStep }}</span><span style="font:var(--font-h4);color:var(--text-highlight);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ panelTitle }}</span></div>
+        <button class="btn btn--tertiary btn--icon btn--sm" onClick="{{ closePanel }}"><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg></span></button>
+      </header>
+      <div style="flex:1 1 auto;overflow-y:auto;min-height:0;padding:24px 24px 32px">
+
+        <!-- PANEL 1 · CONNECT -->
+        <sc-if value="{{ p1 }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+            <div style="display:flex;align-items:center;gap:16px">
+              <div style="width:48px;height:48px;border-radius:12px;background:#2CA01C;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;flex-shrink:0">qb</div>
+              <div style="min-width:0"><div style="font:var(--font-h4);color:var(--text-highlight)">QuickBooks Online</div><div style="font:var(--font-body-sm-regular);color:var(--text-secondary)">Direct, read-only API connection</div></div>
+            </div>
+            <div class="banner banner--neutral banner--inline" style="align-items:flex-start"><span class="banner-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5l6 2.5v4c0 4-2.6 6.5-6 8-3.4-1.5-6-4-6-8V5z"></path><path d="M7.5 10l1.7 1.7L13 8"></path></svg></span><div class="banner-text"><p class="banner-desc">Puzzle only <strong>reads</strong> your QuickBooks data. We never write back, and you can disconnect anytime.</p></div></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px;font:var(--font-body-md-regular);color:var(--text-secondary)"><span style="color:var(--text-positive);display:inline-flex"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span>Your chart of accounts</div>
+              <div style="display:flex;align-items:center;gap:10px;font:var(--font-body-md-regular);color:var(--text-secondary)"><span style="color:var(--text-positive);display:inline-flex"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span>Historical journal entries &amp; balances</div>
+              <div style="display:flex;align-items:center;gap:10px;font:var(--font-body-md-regular);color:var(--text-secondary)"><span style="color:var(--text-positive);display:inline-flex"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span>Company profile &amp; reporting basis</div>
+            </div>
+            <button class="btn btn--primary btn--lg" style="width:100%" onClick="{{ connect }}"><sc-if value="{{ connecting }}" hint-placeholder-val="{{ false }}"><span class="btn-accessory"><span style="width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin .8s linear infinite"></span></span></sc-if><span class="btn-label">{{ connectBtnLabel }}</span></button>
+            <p style="margin:0;font:var(--font-body-xs-regular);color:var(--text-tertiary);text-align:center">You'll authorize Puzzle in an Intuit-hosted window (OAuth). We never see your QuickBooks password.</p>
+          </div>
+        </sc-if>
+
+        <!-- PANEL 2 · SETUP -->
+        <sc-if value="{{ p2 }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:640px;display:flex;flex-direction:column;gap:20px">
+            <div class="banner banner--success banner--inline"><span class="banner-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"></circle><path d="M6.5 10.2l2.2 2.2L14 7"></path></svg></span><div class="banner-text"><p class="banner-title">Connected to QuickBooks Online</p><p class="banner-desc">Northwind Robotics, Inc. · realm 9130&nbsp;3428&nbsp;1174</p></div></div>
+            <section style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;flex-direction:column;gap:4px"><div style="font:var(--font-h4);color:var(--text-highlight)">Chart of accounts</div><div style="font:var(--font-body-sm-regular);color:var(--text-secondary)">How should Puzzle structure your books?</div></div>
+              <div style="display:flex;align-items:flex-start;gap:12px;border:1px solid var(--outline-subdue);background:var(--fill-transparent-most-subdue);border-radius:var(--radius-sm);padding:16px"><span style="color:var(--text-positive);display:inline-flex;flex-shrink:0;margin-top:1px"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l3.5 3.5L16 6"/></svg></span><div style="display:flex;flex-direction:column;gap:3px"><span style="font:var(--font-body-md-medium);color:var(--text-highlight)">Mirroring your QuickBooks chart of accounts</span><span class="radio-secondary" style="font:var(--font-body-sm-regular)">Puzzle keeps your existing structure exactly — same accounts, same numbers, nothing to relearn.</span></div></div>
+            </section>
+            <section style="display:flex;flex-direction:column;gap:8px"><div style="font:var(--font-h4);color:var(--text-highlight)">Puzzle takes over</div><span class="text-input text-input--md" style="max-width:280px"><span class="text-input-lead" style="flex:1 1 auto"><input type="date" onChange="{{ setLedger }}" value="{{ ledgerIso }}" class="text-input-value" style="cursor:pointer;color:var(--text-primary)"></span></span><span style="font:var(--font-body-sm-regular);color:var(--text-secondary)">When Puzzle takes over the books — derived as end of history + 1 day. Change if needed.</span></section>
+                  <section style="display:flex;flex-direction:column;gap:16px;padding-top:4px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="font:var(--font-h4);color:var(--text-highlight)">Detected from QuickBooks</div><span class="tag tag--innovative tag--sm"><span class="tag-content"><span class="tag-icon"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.3 3.7L13 6l-3.7 1.3L8 11 6.7 7.3 3 6l3.7-1.3z"></path></svg></span><span class="tag-label">Auto-filled</span></span></span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div style="display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--outline-more-subdue);border-radius:var(--radius-sm)"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary)">Entity</span><span style="font:var(--font-body-md-medium);color:var(--text-primary)">Northwind Robotics, Inc.</span><span style="font:var(--font-body-xs-regular);color:var(--text-secondary)">1 company found in this realm</span></div>
+                <div style="display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--outline-more-subdue);border-radius:var(--radius-sm)"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary)">Reporting basis</span><span style="font:var(--font-body-md-medium);color:var(--text-primary)">Accrual</span><span style="font:var(--font-body-xs-regular);color:var(--text-secondary)">Auto-detected from your GL</span></div>
+                <div style="display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--outline-more-subdue);border-radius:var(--radius-sm)"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary)">History imported through</span><span style="font:var(--font-body-md-medium);color:var(--text-primary)">{{ historyThrough }}</span><span style="font:var(--font-body-xs-regular);color:var(--text-secondary)">End of your QuickBooks activity</span></div>
+                
+              </div>
+              <p style="margin:0;font:var(--font-body-sm-regular);color:var(--text-secondary);text-wrap:pretty">We derive these from your QuickBooks activity so you don't have to. You can adjust any of them after import.</p>
+            </section>
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px"><button class="btn btn--tertiary btn--md" onClick="{{ closePanel }}"><span class="btn-label">Cancel</span></button><button class="btn btn--primary btn--md" onClick="{{ startMigration }}"><span class="btn-label">Start migration</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div>
+          </div>
+        </sc-if>
+
+        <!-- PANEL 3 · MACHINE RUN -->
+        <sc-if value="{{ p3 }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ runSteps }}" as="rs" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--outline-more-subdue)">
+                <span style="width:24px;height:24px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center">
+                  <sc-if value="{{ rs.isDone }}" hint-placeholder-val="{{ false }}"><span style="width:22px;height:22px;border-radius:50%;background:var(--fill-positive-base);display:inline-flex;align-items:center;justify-content:center;color:#0a2a15"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span></sc-if>
+                  <sc-if value="{{ rs.isActive }}" hint-placeholder-val="{{ false }}"><span style="width:20px;height:20px;border:2px solid var(--fill-special-base);border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin .8s linear infinite"></span></sc-if>
+                  <sc-if value="{{ rs.isPending }}" hint-placeholder-val="{{ true }}"><span style="width:18px;height:18px;border:1.5px solid var(--outline-base);border-radius:50%;display:inline-block"></span></sc-if>
+                </span>
+                <span style="flex:1 1 auto;font:var(--font-body-md-medium);color:var(--text-primary)">{{ rs.label }}</span>
+                <sc-if value="{{ rs.isDone }}" hint-placeholder-val="{{ false }}"><span style="font:var(--font-body-sm-medium);color:var(--text-positive)">Done</span></sc-if>
+                <sc-if value="{{ rs.isActive }}" hint-placeholder-val="{{ false }}"><span style="font:var(--font-body-sm-regular);color:var(--text-secondary)">Working…</span></sc-if>
+                <sc-if value="{{ rs.isPending }}" hint-placeholder-val="{{ true }}"><span style="font:var(--font-body-sm-regular);color:var(--text-tertiary)">Waiting</span></sc-if>
+              </div>
+            </sc-for>
+            <div style="padding-top:20px"><div class="progress" style="height:8px"><span class="progress-fill" style="width: {{ runPct }};background:var(--fill-special-base)"></span></div></div>
+            <sc-if value="{{ runDone }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding-top:20px;border-top:1px solid var(--outline-more-subdue)"><div style="display:flex;align-items:center;gap:10px"><span style="color:var(--text-positive);display:inline-flex"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></span><span style="font:var(--font-body-md-medium);color:var(--text-highlight)">Everything's ready to review</span></div><button class="btn btn--primary btn--md" onClick="{{ gotoCoa }}"><span class="btn-label">Review chart of accounts</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div>
+            </sc-if>
+            <sc-if value="{{ runActive }}" hint-placeholder-val="{{ true }}"><p style="text-align:center;margin:12px 0 0;font:var(--font-body-sm-regular);color:var(--text-tertiary)">Pulling directly from QuickBooks — no files to download or upload.</p></sc-if>
+          </div>
+        </sc-if>
+
+        <!-- PANEL 4 · REVIEW COA -->
+        <sc-if value="{{ p4 }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ correcting }}" hint-placeholder-val="{{ false }}">
+            <div style="max-width:600px;display:flex;flex-direction:column;gap:18px">
+              <button class="btn btn--tertiary btn--sm" onClick="{{ cancelFix }}" style="align-self:flex-start"><span class="btn-accessory"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4l-4 4 4 4"></path></svg></span><span class="btn-label">Back to accounts</span></button>
+              <div style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--outline-more-subdue);border-radius:var(--radius-sm);background:var(--surface-elevated)"><span style="width:32px;height:32px;border-radius:8px;background:#2CA01C;color:#fff;font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">qb</span><div style="min-width:0"><div style="font:var(--font-body-md-medium);color:var(--text-primary)">{{ correctingRow.qboName }}</div><div style="font:var(--font-body-xs-regular);color:var(--text-tertiary)">QuickBooks · {{ correctingRow.qboType }}</div></div></div>
+              <div style="display:flex;align-items:center;gap:8px;color:var(--text-tertiary);font:var(--font-body-sm-regular)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M5 10l3 3 3-3"></path></svg>Map to a Puzzle account</div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ correctingRow.options }}" as="opt" hint-placeholder-count="3">
+                  <label class="radio" style="border:1px solid {{ opt.borderColor }};background:{{ opt.bgColor }};border-radius:var(--radius-sm);padding:14px;cursor:pointer" onClick="{{ opt.onChoose }}"><span class="radio-main"><span class="radio-controlrow"><span class="{{ opt.controlClass }}"><span class="radio-ring"></span><span class="radio-dot"></span></span><span class="radio-label" style="font:var(--font-body-md-medium);color:var(--text-highlight)">{{ opt.label }}</span></span><span class="radio-secondary" style="font:var(--font-body-sm-regular)">{{ opt.desc }}</span></span></label>
+                </sc-for>
+                <label class="radio" style="border:1px dashed {{ newBorder }};background:{{ newBg }};border-radius:var(--radius-sm);padding:14px;cursor:pointer" onClick="{{ chooseNew }}"><span class="radio-main"><span class="radio-controlrow"><span class="{{ newControlClass }}"><span class="radio-ring"></span><span class="radio-dot"></span></span><span class="radio-label" style="font:var(--font-body-md-medium);color:var(--text-highlight);display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"></path></svg>Create a new Puzzle account</span></span><span class="radio-secondary" style="font:var(--font-body-sm-regular)">Add an account that doesn't exist in Puzzle yet — Puzzle will assign the next number.</span><sc-if value="{{ newIsSelected }}" hint-placeholder-val="{{ false }}"><input value="{{ newAcctName }}" onInput="{{ setNewAcctName }}" onClick="{{ stopClick }}" placeholder="New account name, e.g. Corporate cards" style="margin-top:12px;width:100%;height:36px;padding:0 12px;border:1px solid var(--outline-more-highlight);border-radius:var(--radius-sm);background:var(--surface-panel-base);color:var(--text-primary);font:var(--font-body-md-regular);outline:none"></sc-if></span></label>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary)">You can revise mappings up to 3 times before import.</span><button class="{{ confirmFixClass }}" onClick="{{ confirmFix }}"><span class="btn-label">{{ confirmFixLabel }}</span></button></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ notCorrecting }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <sc-if value="{{ coaAllClear }}" hint-placeholder-val="{{ false }}"><div class="banner banner--success banner--inline"><span class="banner-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"></circle><path d="M6.5 10.2l2.2 2.2L14 7"></path></svg></span><div class="banner-text"><p class="banner-title">All {{ total }} accounts matched</p><p class="banner-desc">Every QuickBooks account maps cleanly into Puzzle. You're good to approve.</p></div></div></sc-if>
+              <sc-if value="{{ coaHasReview }}" hint-placeholder-val="{{ true }}"><div class="banner banner--info banner--inline"><span class="banner-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"></circle><path d="M10 6.5v4.2M10 13.4h.01"></path></svg></span><div class="banner-text"><p class="banner-title">Puzzle built {{ total }} accounts and auto-matched {{ auto }}</p><p class="banner-desc">{{ reviewCount }} accounts need a quick look. Confirm or re-map each one.</p></div></div></sc-if>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <div class="segmented"><button class="{{ filterReviewClass }}" onClick="{{ showReview }}"><span class="segmented-label">{{ reviewFilterLabel }}</span></button><button class="{{ filterMatchedClass }}" onClick="{{ showMatched }}"><span class="segmented-label">{{ matchedFilterLabel }}</span></button><button class="{{ filterAllClass }}" onClick="{{ showAll }}"><span class="segmented-label">{{ allFilterLabel }}</span></button></div>
+                <div style="display:flex;align-items:center;gap:8px;font:var(--font-body-xs-regular);color:var(--text-tertiary)"><span style="width:20px;height:20px;border-radius:6px;background:#2CA01C;color:#fff;font-weight:700;font-size:9px;display:inline-flex;align-items:center;justify-content:center">qb</span>QuickBooks<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--icon-tertiary)"><path d="M3 8h9M9 5l3 3-3 3"></path></svg><span style="width:20px;height:20px;border-radius:6px;background:#0f1115;color:#7ef2b0;font-weight:700;font-size:10px;display:inline-flex;align-items:center;justify-content:center">P</span>Puzzle</div>
+              </div>
+              <div class="table table--card" style="grid-template-columns:20px minmax(170px,1.3fr) 32px minmax(170px,1.3fr) 144px 88px 20px">
+                <div class="table-row table-row--header"><div class="td td--gutter td--header"></div><div class="td td--header">QuickBooks account</div><div class="td td--header" style="justify-content:center;padding:0"></div><div class="td td--header">Puzzle account</div><div class="td td--header">Status</div><div class="td td--header" style="justify-content:flex-end"></div><div class="td td--gutter td--header"></div></div>
+                <sc-for list="{{ visibleCoa }}" as="row" hint-placeholder-count="6">
+                  <div class="table-row"><div class="td td--gutter"></div><div class="td td--data"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="td-text" style="color:var(--text-primary)">{{ row.qboName }}</span><span style="font:var(--font-body-xxs-regular);color:var(--text-tertiary)">{{ row.qboType }}</span></div></div><div class="td" style="justify-content:center;padding:0;color:var(--icon-tertiary)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9M9 5l3 3-3 3"></path></svg></div><div class="td td--data"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="td-text" style="color:var(--text-primary)">{{ row.puzzle }}</span><span style="font:var(--font-body-xxs-regular);color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ row.meta }}</span></div></div><div class="td td--tag"><span class="{{ row.tagClass }}"><span class="{{ row.dotClass }}"></span><span class="tag-content"><span class="tag-label">{{ row.label }}</span></span></span></div><div class="td td--data" style="justify-content:flex-end"><sc-if value="{{ row.isReview }}" hint-placeholder-val="{{ true }}"><button class="btn btn--secondary btn--sm" onClick="{{ row.onFix }}"><span class="btn-label">Fix</span></button></sc-if></div><div class="td td--gutter"></div></div>
+                </sc-for>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px"><span style="font:var(--font-body-sm-regular);color:var(--text-secondary)">{{ coaFootnote }}</span><button class="btn btn--primary btn--md" onClick="{{ approveCoa }}"><span class="btn-label">Approve chart of accounts</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <!-- PANEL 5 · REVIEW HJE -->
+        <sc-if value="{{ p5 }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ reconciling }}" hint-placeholder-val="{{ false }}">
+            <div style="max-width:600px;display:flex;flex-direction:column;gap:18px">
+              <button class="btn btn--tertiary btn--sm" onClick="{{ cancelReconcile }}" style="align-self:flex-start"><span class="btn-accessory"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4l-4 4 4 4"></path></svg></span><span class="btn-label">Back to trial balance</span></button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div style="display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--outline-more-subdue);border-radius:var(--radius-sm)"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary)">QuickBooks</span><span style="font:var(--font-h3);color:var(--text-primary);font-variant-numeric:tabular-nums">{{ reconcilingRow.qboFmt }}</span></div><div style="display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--outline-error);border-radius:var(--radius-sm)"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary)">Puzzle</span><span style="font:var(--font-h3);color:var(--text-error);font-variant-numeric:tabular-nums">{{ reconcilingRow.puzzleFmt }}</span></div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:var(--radius-sm);background:var(--fill-error-more-subdue)"><span style="font:var(--font-body-sm-medium);color:var(--text-primary)">Difference</span><span style="font:var(--font-body-md-medium);color:var(--text-error);font-variant-numeric:tabular-nums">{{ reconcilingRow.diffFmt }}</span></div>
+              <div style="display:flex;gap:12px;padding:14px;border:1px solid var(--outline-more-subdue);border-radius:var(--radius-sm)"><span style="color:var(--icon-special);flex-shrink:0"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor"><path d="M8 1l1.3 3.7L13 6l-3.7 1.3L8 11 6.7 7.3 3 6l3.7-1.3z"></path></svg></span><div style="font:var(--font-body-sm-regular);color:var(--text-secondary);text-wrap:pretty">Puzzle found <strong style="color:var(--text-primary)">1 vendor bill</strong> in QuickBooks dated before your ledger start date that wasn't yet posted: <strong style="color:var(--text-primary)">Acme Cloud Services — Invoice #4471 — {{ reconcilingRow.diffFmt }}</strong>. Posting it as an adjusting entry brings your opening balance in line.</div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary)">Reconciliations remaining: 5</span><button class="btn btn--primary btn--md" onClick="{{ confirmReconcile }}"><span class="btn-label">Post adjusting entry &amp; reconcile</span></button></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ notReconciling }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <sc-if value="{{ tieOut }}" hint-placeholder-val="{{ false }}"><div class="banner banner--success banner--inline"><span class="banner-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"></circle><path d="M6.5 10.2l2.2 2.2L14 7"></path></svg></span><div class="banner-text"><p class="banner-title">Trial balance ties out to QuickBooks</p><p class="banner-desc">{{ hjeQboTotalFmt }} in QuickBooks · {{ hjePuzTotalFmt }} in Puzzle — matched to the penny.</p></div></div></sc-if>
+              <sc-if value="{{ hasDiff }}" hint-placeholder-val="{{ true }}"><div class="banner banner--warning banner--inline"><span class="banner-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l7.5 13H2.5z"></path><path d="M10 8v3.2M10 13.7h.01"></path></svg></span><div class="banner-text"><p class="banner-title">Almost there — {{ diffCount }} account needs reconciliation</p><p class="banner-desc">Puzzle is {{ diffAmountFmt }} off from QuickBooks. Reconcile it and your trial balance will tie out.</p></div></div></sc-if>
+              <div style="display:flex;align-items:stretch;gap:16px;background:var(--surface-elevated);border:1px solid var(--outline-subdue);border-radius:var(--radius-md);padding:18px 20px"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary);display:inline-flex;align-items:center;gap:6px"><span style="width:16px;height:16px;border-radius:4px;background:#2CA01C;color:#fff;font-weight:700;font-size:8px;display:inline-flex;align-items:center;justify-content:center">qb</span>QuickBooks trial balance</span><span style="font:var(--font-h3);color:var(--text-highlight);font-variant-numeric:tabular-nums">{{ hjeQboTotalFmt }}</span></div><div style="display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:20px;color: {{ tieColor }}">{{ tieSymbol }}</div><div style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font:var(--font-body-xs-regular);color:var(--text-tertiary);display:inline-flex;align-items:center;gap:6px"><span style="width:16px;height:16px;border-radius:4px;background:#0f1115;color:#7ef2b0;font-weight:700;font-size:9px;display:inline-flex;align-items:center;justify-content:center">P</span>Puzzle trial balance</span><span style="font:var(--font-h3);font-variant-numeric:tabular-nums;color: {{ tieColor }}">{{ hjePuzTotalFmt }}</span></div></div>
+              <div><div style="font:var(--font-body-xs-medium);color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px 20px">Debits</div>
+                <div class="table table--card" style="grid-template-columns:20px minmax(160px,1.6fr) 120px 120px 116px 132px 104px 20px">
+                  <div class="table-row table-row--header"><div class="td td--gutter td--header"></div><div class="td td--header">Account</div><div class="td td--header td--numeric">QuickBooks</div><div class="td td--header td--numeric">Puzzle</div><div class="td td--header td--numeric">Difference</div><div class="td td--header">Status</div><div class="td td--header"></div><div class="td td--gutter td--header"></div></div>
+                  <sc-for list="{{ hjeDebits }}" as="row" hint-placeholder-count="4"><div class="table-row"><div class="td td--gutter"></div><div class="td td--data"><span class="td-text" style="color:var(--text-primary)">{{ row.name }}</span></div><div class="td td--numeric" style="color:var(--text-secondary)">{{ row.qboFmt }}</div><div class="td td--numeric" style="color:var(--text-primary)">{{ row.puzzleFmt }}</div><div class="td td--numeric" style="color: {{ row.diffColor }}">{{ row.diffText }}</div><div class="td td--tag"><span class="{{ row.tagClass }}"><span class="{{ row.dotClass }}"></span><span class="tag-content"><span class="tag-label">{{ row.label }}</span></span></span></div><div class="td td--data" style="justify-content:flex-end"><sc-if value="{{ row.flagged }}" hint-placeholder-val="{{ false }}"><button class="btn btn--secondary btn--sm" onClick="{{ row.onReconcile }}"><span class="btn-label">Reconcile</span></button></sc-if></div><div class="td td--gutter"></div></div></sc-for>
+                  <div class="table-row"><div class="td td--gutter" style="background:var(--fill-transparent-most-subdue)"></div><div class="td td--data" style="background:var(--fill-transparent-most-subdue)"><span class="td-text" style="font:var(--font-body-sm-medium);color:var(--text-highlight)">Total debits</span></div><div class="td td--numeric" style="background:var(--fill-transparent-most-subdue);font:var(--font-body-sm-medium);color:var(--text-secondary)">{{ qboDebitFmt }}</div><div class="td td--numeric" style="background:var(--fill-transparent-most-subdue);font:var(--font-body-sm-medium);color:var(--text-highlight)">{{ puzDebitFmt }}</div><div class="td td--numeric" style="background:var(--fill-transparent-most-subdue)"></div><div class="td" style="background:var(--fill-transparent-most-subdue)"></div><div class="td" style="background:var(--fill-transparent-most-subdue)"></div><div class="td td--gutter" style="background:var(--fill-transparent-most-subdue)"></div></div>
+                </div>
+              </div>
+              <div><div style="font:var(--font-body-xs-medium);color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px 20px">Credits</div>
+                <div class="table table--card" style="grid-template-columns:20px minmax(160px,1.6fr) 120px 120px 116px 132px 104px 20px">
+                  <div class="table-row table-row--header"><div class="td td--gutter td--header"></div><div class="td td--header">Account</div><div class="td td--header td--numeric">QuickBooks</div><div class="td td--header td--numeric">Puzzle</div><div class="td td--header td--numeric">Difference</div><div class="td td--header">Status</div><div class="td td--header"></div><div class="td td--gutter td--header"></div></div>
+                  <sc-for list="{{ hjeCredits }}" as="row" hint-placeholder-count="6"><div class="table-row"><div class="td td--gutter"></div><div class="td td--data"><span class="td-text" style="color:var(--text-primary)">{{ row.name }}</span></div><div class="td td--numeric" style="color:var(--text-secondary)">{{ row.qboFmt }}</div><div class="td td--numeric" style="color:var(--text-primary)">{{ row.puzzleFmt }}</div><div class="td td--numeric" style="color: {{ row.diffColor }}">{{ row.diffText }}</div><div class="td td--tag"><span class="{{ row.tagClass }}"><span class="{{ row.dotClass }}"></span><span class="tag-content"><span class="tag-label">{{ row.label }}</span></span></span></div><div class="td td--data" style="justify-content:flex-end"><sc-if value="{{ row.flagged }}" hint-placeholder-val="{{ true }}"><button class="btn btn--secondary btn--sm" onClick="{{ row.onReconcile }}"><span class="btn-label">Reconcile</span></button></sc-if></div><div class="td td--gutter"></div></div></sc-for>
+                  <div class="table-row"><div class="td td--gutter" style="background:var(--fill-transparent-most-subdue)"></div><div class="td td--data" style="background:var(--fill-transparent-most-subdue)"><span class="td-text" style="font:var(--font-body-sm-medium);color:var(--text-highlight)">Total credits</span></div><div class="td td--numeric" style="background:var(--fill-transparent-most-subdue);font:var(--font-body-sm-medium);color:var(--text-secondary)">{{ qboCreditFmt }}</div><div class="td td--numeric" style="background:var(--fill-transparent-most-subdue);font:var(--font-body-sm-medium);color: {{ tieColor }}">{{ puzCreditFmt }}</div><div class="td td--numeric" style="background:var(--fill-transparent-most-subdue)"></div><div class="td" style="background:var(--fill-transparent-most-subdue)"></div><div class="td" style="background:var(--fill-transparent-most-subdue)"></div><div class="td td--gutter" style="background:var(--fill-transparent-most-subdue)"></div></div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px"><span style="font:var(--font-body-sm-regular);color:var(--text-secondary)">{{ hjeFootnote }}</span><button class="{{ approveHjeClass }}" onClick="{{ approveHje }}"><span class="btn-label">Approve &amp; go live</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button></div>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <!-- PANEL 6 · COMPLETE -->
+        <sc-if value="{{ p6 }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:560px;display:flex;flex-direction:column;gap:22px">
+            <div style="display:flex;align-items:center;gap:14px">
+              <span style="width:48px;height:48px;border-radius:50%;background:var(--fill-positive-more-subdue);display:inline-flex;align-items:center;justify-content:center;color:var(--text-positive);flex-shrink:0"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4 4 10-11"></path></svg></span>
+              <div><div style="font:var(--font-h3);color:var(--text-highlight)">Your books are live in Puzzle</div><div style="font:var(--font-body-sm-regular);color:var(--text-secondary)">Northwind Robotics is fully migrated. You're ready to start closing.</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+              <div style="background:var(--surface-panel-base);border:1px solid var(--outline-subdue);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font:var(--font-h3);color:var(--text-highlight);white-space:nowrap">214</span><span style="font:var(--font-body-xs-regular);color:var(--text-secondary)">accounts migrated</span></div>
+              <div style="background:var(--surface-panel-base);border:1px solid var(--outline-subdue);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font:var(--font-h3);color:var(--text-positive);white-space:nowrap">Tied out</span><span style="font:var(--font-body-xs-regular);color:var(--text-secondary)">$655,750.00 trial balance</span></div>
+              <div style="background:var(--surface-panel-base);border:1px solid var(--outline-subdue);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font:var(--font-h3);color:var(--text-highlight);white-space:nowrap">{{ ledgerStart }}</span><span style="font:var(--font-body-xs-regular);color:var(--text-secondary)">Puzzle owns the books</span></div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn--secondary btn--md"><span class="btn-label">Go to dashboard</span></button><button class="btn btn--primary btn--md"><span class="btn-label">Start your first close</span><span class="btn-accessory"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"></path></svg></span></button><button class="btn btn--tertiary btn--md" onClick="{{ restart }}"><span class="btn-accessory"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 105-5M3 8l-1.5-1.5M3 8l1.5-1.5"></path></svg></span><span class="btn-label">Run again</span></button></div>
+          </div>
+        </sc-if>
+
+      </div>
+    </aside>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;ledgerStart&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;Jan 1, 2026&quot;,&quot;options&quot;:[&quot;Jan 1, 2025&quot;,&quot;Jul 1, 2025&quot;,&quot;Jan 1, 2026&quot;,&quot;Apr 1, 2026&quot;,&quot;Jul 1, 2026&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Migration&quot;,&quot;label&quot;:&quot;Puzzle ledger start date&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state = {
+      screen: 1,
+      maxReached: 1,
+      panel: null,
+      ledgerStartISO: null,
+      connecting: false,
+      runStep: 0,
+      coaChoice: 'keep',
+      coaFilter: 'review',
+      correcting: null,
+      correctChoice: null,
+      newAcctName: '',
+      coa: this.freshCoa(),
+      reconciling: null,
+      hje: this.freshHje(),
+    };
+  }
+  componentWillUnmount(){ clearInterval(this._t); }
+  fmt(n){ return '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  noop = () => {};
+  goStep = (n) => () => this.setState(s => ({screen:n, maxReached: Math.max(s.maxReached, n)}));
+  goOpen = (n) => () => this.setState(s => ({screen:n, maxReached: Math.max(s.maxReached, n), panel:n}));
+  closePanel = () => this.setState({panel:null, correcting:null, correctChoice:null, reconciling:null});
+  setLedger = (e) => { if(e.target.value) this.setState({ledgerStartISO: e.target.value}); };
+
+  freshCoa(){
+    const mk = (id, qboName, qboType, puzzle, status, conf, options) => ({id, qboName, qboType, puzzle, status, conf: conf||null, options: options||null});
+    return [
+      mk(1,'Business Checking','Bank','Cash and cash equivalents','matched','99%'),
+      mk(2,'Stripe Payouts','Bank','Cash and cash equivalents','matched','98%'),
+      mk(3,'Accounts Receivable (A/R)','Accounts receivable','Accounts receivable','matched','100%'),
+      mk(4,'Prepaid Software','Other Current Asset','Prepaid expenses','matched','96%'),
+      mk(5,'Computer & Equipment','Fixed Asset','Property & equipment, net','matched','95%'),
+      mk(6,'Accounts Payable (A/P)','Accounts payable','Accounts payable','matched','100%'),
+      mk(7,'Ramp Card','Credit Card','Credit cards','review',null,[
+        {value:'Credit cards',label:'Credit cards',desc:'Recommended — matches a Ramp corporate card'},
+        {value:'Short-term debt',label:'Short-term debt',desc:'Line of credit or revolving debt'},
+        {value:'Accounts payable',label:'Accounts payable',desc:'Vendor bills awaiting payment'}]),
+      mk(8,'Deferred Revenue','Other Current Liability','Deferred revenue','matched','97%'),
+      mk(9,'SAFE — 2024 Round','Long Term Liability','Convertible notes & SAFEs','review',null,[
+        {value:'Convertible notes & SAFEs',label:'Convertible notes & SAFEs',desc:'Recommended — SAFE and convertible instruments'},
+        {value:'Notes payable',label:'Notes payable',desc:'Term loans and promissory notes'},
+        {value:'Other long-term liabilities',label:'Other long-term liabilities',desc:'Catch-all long-term balance'}]),
+      mk(10,'Consulting Income','Income','Revenue','matched','98%'),
+      mk(11,'AWS & Hosting','Expense','Cost of revenue','review',null,[
+        {value:'Cost of revenue',label:'Cost of revenue',desc:'Recommended — infrastructure that serves customers'},
+        {value:'Software & tools',label:'Software & tools',desc:'Internal SaaS subscriptions'},
+        {value:'Research & development',label:'Research & development',desc:'Product development costs'}]),
+      mk(12,'Payroll — Gusto','Expense','Payroll & benefits','matched','99%'),
+      mk(13,'Contractor Payments','Expense','Contractors','matched','96%'),
+      mk(14,"Owner's Pay",'Equity',"Owner's draw",'review',null,[
+        {value:"Owner's draw",label:"Owner's draw",desc:'Recommended — pass-through owner pay'},
+        {value:'Officer compensation',label:'Officer compensation',desc:'W-2 officer salary'},
+        {value:'Distributions',label:'Distributions',desc:'Equity distributions to holders'}]),
+      mk(15,'Sales Tax Payable','Other Current Liability','Sales tax payable','review',null,[
+        {value:'Sales tax payable',label:'Sales tax payable',desc:'Recommended — collected sales tax owed'},
+        {value:'Other current liabilities',label:'Other current liabilities',desc:'Catch-all short-term balance'},
+        {value:'Accrued liabilities',label:'Accrued liabilities',desc:'Accrued but unbilled amounts'}]),
+      mk(16,'Ask My Accountant','Other Expense','Uncategorized expense','review',null,[
+        {value:'Uncategorized expense',label:'Uncategorized expense',desc:'Recommended — resolve later inside Puzzle'},
+        {value:'Professional services',label:'Professional services',desc:'Legal, accounting, advisory'},
+        {value:'Office & administration',label:'Office & administration',desc:'General operating costs'}]),
+    ];
+  }
+  freshHje(){
+    const mk = (id, name, side, qbo, puzzle) => ({id, name, side, qbo, puzzle});
+    return [
+      mk(1,'Cash and cash equivalents','debit',486200,486200),
+      mk(2,'Accounts receivable','debit',92450,92450),
+      mk(3,'Prepaid expenses','debit',12800,12800),
+      mk(4,'Property & equipment, net','debit',64300,64300),
+      mk(5,'Accounts payable','credit',38900,37650),
+      mk(6,'Accrued liabilities','credit',15600,15600),
+      mk(7,'Deferred revenue','credit',44000,44000),
+      mk(8,'Notes payable','credit',120000,120000),
+      mk(9,'Common stock','credit',380000,380000),
+      mk(10,'Additional paid-in capital','credit',57250,57250),
+    ];
+  }
+
+  connect = () => { if(this.state.connecting) return; this.setState({connecting:true}); setTimeout(()=>{ this.setState(s=>({connecting:false, screen:2, maxReached:Math.max(s.maxReached,2), panel:2})); }, 1500); };
+  chooseCoaKeep = () => this.setState({coaChoice:'keep'});
+  chooseCoaTemplate = () => this.setState({coaChoice:'template'});
+  startMigration = () => {
+    clearInterval(this._t);
+    this.setState(s => ({screen:3, maxReached:Math.max(s.maxReached,3), panel:3, runStep:0}));
+    this._t = setInterval(()=>{ this.setState(s => { if(s.runStep>=4){ clearInterval(this._t); return null; } return {runStep: s.runStep+1}; }); }, 1150);
+  };
+  gotoCoa = () => this.setState(s => ({screen:4, maxReached:Math.max(s.maxReached,4), panel:4}));
+  showReview = () => this.setState({coaFilter:'review'});
+  showMatched = () => this.setState({coaFilter:'matched'});
+  showAll = () => this.setState({coaFilter:'all'});
+  startFix = (id) => () => { const r = this.state.coa.find(x=>x.id===id); this.setState({correcting:id, correctChoice: r?r.puzzle:null, newAcctName:''}); };
+  chooseTarget = (v) => () => this.setState({correctChoice:v});
+  chooseNew = () => this.setState({correctChoice:'__new__'});
+  setNewAcctName = (e) => this.setState({newAcctName: e.target.value});
+  stopClick = (e) => { e.stopPropagation(); };
+  confirmFix = () => this.setState(s => { const isNew = s.correctChoice==='__new__'; const name = isNew ? (s.newAcctName||'').trim() : s.correctChoice; if(isNew && !name) return null; return { coa: s.coa.map(r => r.id===s.correcting ? {...r, puzzle:name, status:'confirmed'} : r), correcting:null, correctChoice:null, newAcctName:'' }; });
+  cancelFix = () => this.setState({correcting:null, correctChoice:null, newAcctName:''});
+  approveCoa = () => this.setState(s => ({screen:5, maxReached:Math.max(s.maxReached,5), panel:5}));
+  startReconcile = (id) => () => this.setState({reconciling:id});
+  confirmReconcile = () => this.setState(s => ({ hje: s.hje.map(r => r.id===s.reconciling ? {...r, puzzle:r.qbo, status:'matched'} : r), reconciling:null }));
+  cancelReconcile = () => this.setState({reconciling:null});
+  approveHje = () => { if(this.state.hje.every(r=>r.puzzle===r.qbo)) this.setState(s => ({screen:6, maxReached:6, panel:6})); };
+  restart = () => this.setState({screen:1, maxReached:1, panel:null, runStep:0, connecting:false, coaChoice:'keep', coaFilter:'review', correcting:null, correctChoice:null, reconciling:null, coa:this.freshCoa(), hje:this.freshHje()});
+
+  renderVals(){
+    const s = this.state, scr = s.screen, fmt = (n)=>this.fmt(n);
+    const total = 214, auto = 208;
+    const labelToIso = {'Jan 1, 2025':'2025-01-01','Jul 1, 2025':'2025-07-01','Jan 1, 2026':'2026-01-01','Apr 1, 2026':'2026-04-01','Jul 1, 2026':'2026-07-01'};
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const fmtD = (iso) => { const p = iso.split('-'); return MON[Number(p[1])-1] + ' ' + Number(p[2]) + ', ' + p[0]; };
+    const ledgerIso = this.state.ledgerStartISO || labelToIso[this.props.ledgerStart] || '2026-01-01';
+    const ledgerStart = fmtD(ledgerIso);
+    const _h = new Date(ledgerIso + 'T00:00:00'); _h.setDate(_h.getDate() - 1);
+    const historyThrough = fmtD(_h.getFullYear() + '-' + String(_h.getMonth()+1).padStart(2,'0') + '-' + String(_h.getDate()).padStart(2,'0'));
+
+    const ctaLabels = {
+      1:['Connect QuickBooks','View connection'], 2:['Open setup','Edit setup'],
+      3:['View progress','View summary'], 4:['Review chart of accounts','View mapping'],
+      5:['Review journal entries','View trial balance'], 6:['Open summary','View summary'],
+    };
+    const mkStep = (n) => {
+      const current = n === scr;
+      const done = !current && (n <= s.maxReached);
+      const locked = !current && !done;
+      const clickable = done;
+      return { open: current ? 'true' : 'false', done, pending: !done, cursor: clickable ? 'pointer' : 'default', nav: clickable ? this.goStep(n) : this.noop,
+        ctaClass: 'btn btn--md ' + (current ? 'btn--primary' : done ? 'btn--secondary' : 'btn--primary is-disabled'),
+        ctaLabel: ctaLabels[n] ? ctaLabels[n][done?1:0] : '',
+        openPanel: locked ? this.noop : this.goOpen(n) };
+    };
+    const steps = { s1:mkStep(1), s2:mkStep(2), s3:mkStep(3), s4:mkStep(4), s5:mkStep(5), s6:mkStep(6) };
+
+    const coaStatus = (r) => {
+      if(r.status==='review') return {tagClass:'tag tag--regular tag--sm', dotClass:'tag-dot tag-dot--warning', label:'Needs review', isReview:true};
+      if(r.status==='confirmed') return {tagClass:'tag tag--positive tag--sm', dotClass:'tag-dot tag-dot--positive', label:'Confirmed', isReview:false};
+      return {tagClass:'tag tag--positive tag--sm', dotClass:'tag-dot tag-dot--positive', label:'Auto-matched', isReview:false};
+    };
+    const keep = s.coaChoice==='keep';
+    const metaById = {1:['10010','Asset','Accrual, Cash','Bank'],2:['10200','Asset','Cash','Bank'],3:['12000','Asset','Accrual, Cash','Accounts Receivable'],4:['14000','Asset','Accrual','Other Current Asset'],5:['15000','Asset','Accrual','Fixed Asset'],6:['20000','Liability','Accrual, Cash','Accounts Payable'],7:['21000','Liability','Accrual','Credit Card'],8:['24000','Liability','Accrual','Other Current Liability'],9:['27000','Liability','Accrual','Long-Term Liability'],10:['40000','Revenue','Accrual, Cash','Income'],11:['50000','Expense','Accrual','Cost of Revenue'],12:['60000','Expense','Accrual','Operating Expense'],13:['60100','Expense','Accrual','Operating Expense'],14:['32000','Equity','Accrual','Equity'],15:['22000','Liability','Accrual','Other Current Liability'],16:['69000','Expense','Accrual','Other Expense']};
+    const effStatus = (r) => keep ? 'matched' : r.status;
+    const reviewCount = keep ? 0 : s.coa.filter(r=>r.status==='review').length;
+    let visSrc = s.coa;
+    if(!keep && s.coaFilter==='review') visSrc = s.coa.filter(r=>r.status==='review');
+    else if(!keep && s.coaFilter==='matched') visSrc = s.coa.filter(r=>r.status!=='review');
+    const visibleCoa = visSrc.map(r => { const m = metaById[r.id]||['','','','']; const st = coaStatus({...r, status: effStatus(r)}); return {id:r.id, qboName:r.qboName, qboType:r.qboType, puzzle: keep ? r.qboName : r.puzzle, meta: m[0]+' · '+m[1]+' · '+m[2]+' · '+m[3], ...st, onFix:this.startFix(r.id)}; });
+
+    const cr = s.coa.find(r=>r.id===s.correcting) || null;
+    let correctingRow = null;
+    if(cr){
+      correctingRow = { id:cr.id, qboName:cr.qboName, qboType:cr.qboType,
+        options: (cr.options||[]).map(o => { const sel = o.value===s.correctChoice; return {value:o.value, label:o.label, desc:o.desc, controlClass:'radio-control radio-control--lg'+(sel?' is-selected':''), borderColor: sel?'var(--outline-more-highlight)':'var(--outline-subdue)', bgColor: sel?'var(--fill-transparent-most-subdue)':'transparent', onChoose:this.chooseTarget(o.value)}; }) };
+    }
+    const coaFootnote = reviewCount>0 ? (reviewCount + ' of ' + total + ' accounts still need review') : ('All ' + total + ' accounts confirmed');
+
+    const hstatus = (r) => r.puzzle===r.qbo
+      ? {tagClass:'tag tag--positive tag--sm', dotClass:'tag-dot tag-dot--positive', label:'Ties out', flagged:false}
+      : {tagClass:'tag tag--regular tag--sm', dotClass:'tag-dot tag-dot--warning', label:'Reconcile', flagged:true};
+    const mapH = (r) => { const d = r.puzzle - r.qbo; return {id:r.id, name:r.name, qboFmt:fmt(r.qbo), puzzleFmt:fmt(r.puzzle), diffText: d===0 ? '—' : ((d>0?'+ ':'− ') + fmt(Math.abs(d))), diffColor: d===0 ? 'var(--text-tertiary)' : 'var(--text-error)', ...hstatus(r), onReconcile:this.startReconcile(r.id)}; };
+    const debitRows = s.hje.filter(r=>r.side==='debit');
+    const creditRows = s.hje.filter(r=>r.side==='credit');
+    const sum = (arr,k)=>arr.reduce((a,r)=>a+r[k],0);
+    const qboDebit=sum(debitRows,'qbo'), qboCredit=sum(creditRows,'qbo'), puzDebit=sum(debitRows,'puzzle'), puzCredit=sum(creditRows,'puzzle');
+    const diffCount = s.hje.filter(r=>r.puzzle!==r.qbo).length;
+    const tieOut = diffCount===0;
+    const diffAmount = Math.abs(qboCredit - puzCredit) + Math.abs(qboDebit - puzDebit);
+    const rr = s.hje.find(r=>r.id===s.reconciling) || null;
+    let reconcilingRow = null;
+    if(rr){ reconcilingRow = {name:rr.name, qboFmt:fmt(rr.qbo), puzzleFmt:fmt(rr.puzzle), diffFmt:fmt(Math.abs(rr.qbo-rr.puzzle))}; }
+
+    const runLabels = ['Pulling data from QuickBooks','Building your chart of accounts','Generating account mappings','Generating historical journal entries'];
+    const runSteps = runLabels.map((label,i)=>({label, isDone:s.runStep>i, isActive:s.runStep===i, isPending:s.runStep<i}));
+
+    const panelTitles = {1:'Connect QuickBooks Online',2:'Set up your migration',3:'Bringing your books into Puzzle',4:(s.correcting!==null?'Match this account':'Review your chart of accounts'),5:(s.reconciling!==null?('Reconcile — '+(rr?rr.name:'')):'Review historical journal entries'),6:'Migration complete'};
+
+    return {
+      steps,
+      panelOpen: s.panel!==null, p1:s.panel===1, p2:s.panel===2, p3:s.panel===3, p4:s.panel===4, p5:s.panel===5, p6:s.panel===6,
+      panelStep: s.panel!==null ? ('Step '+s.panel+' of 6') : '',
+      panelTitle: s.panel!==null ? (panelTitles[s.panel]||'') : '',
+      closePanel: this.closePanel,
+      connecting: s.connecting,
+      connectBtnLabel: s.connecting ? 'Connecting to QuickBooks…' : 'Connect QuickBooks Online',
+      connect: this.connect, startMigration: this.startMigration, gotoCoa: this.gotoCoa, restart: this.restart,
+      keepControlClass:'radio-control radio-control--lg'+(s.coaChoice==='keep'?' is-selected':''),
+      templateControlClass:'radio-control radio-control--lg'+(s.coaChoice==='template'?' is-selected':''),
+      keepBorder: s.coaChoice==='keep'?'var(--outline-more-highlight)':'var(--outline-subdue)',
+      templateBorder: s.coaChoice==='template'?'var(--outline-more-highlight)':'var(--outline-subdue)',
+      keepBg: s.coaChoice==='keep'?'var(--fill-transparent-most-subdue)':'transparent',
+      templateBg: s.coaChoice==='template'?'var(--fill-transparent-most-subdue)':'transparent',
+      chooseCoaKeep: this.chooseCoaKeep, chooseCoaTemplate: this.chooseCoaTemplate, setLedger: this.setLedger,
+      runSteps, runDone: s.runStep>=4, runActive: s.runStep<4, runPct: Math.round(Math.min(s.runStep,4)/4*100)+'%',
+      total, auto, ledgerStart, historyThrough, ledgerIso, reviewCount, coaAllClear: reviewCount===0, coaHasReview: reviewCount>0, coaFootnote,
+      filterReviewClass:'segmented-toggle'+(s.coaFilter==='review'?' is-selected':''),
+      filterMatchedClass:'segmented-toggle'+(s.coaFilter==='matched'?' is-selected':''),
+      filterAllClass:'segmented-toggle'+(s.coaFilter==='all'?' is-selected':''),
+      reviewFilterLabel:'Needs review · '+reviewCount, matchedFilterLabel:'Matched · '+(total-reviewCount), allFilterLabel:'All · '+total,
+      showReview:this.showReview, showMatched:this.showMatched, showAll:this.showAll,
+      visibleCoa,
+      correcting: s.correcting!==null, notCorrecting: s.correcting===null, correctingRow,
+      newIsSelected: s.correctChoice==='__new__', newAcctName: s.newAcctName,
+      newControlClass: 'radio-control radio-control--lg'+(s.correctChoice==='__new__'?' is-selected':''),
+      newBorder: s.correctChoice==='__new__'?'var(--outline-more-highlight)':'var(--outline-base)',
+      newBg: s.correctChoice==='__new__'?'var(--fill-transparent-most-subdue)':'transparent',
+      chooseNew: this.chooseNew, setNewAcctName: this.setNewAcctName, stopClick: this.stopClick,
+      confirmFixClass: 'btn btn--primary btn--md'+((s.correctChoice==='__new__' && !(s.newAcctName||'').trim())?' is-disabled':''),
+      confirmFixLabel: s.correctChoice==='__new__' ? 'Create & match' : 'Confirm match',
+      confirmFix:this.confirmFix, cancelFix:this.cancelFix, approveCoa:this.approveCoa,
+      hjeDebits: debitRows.map(mapH), hjeCredits: creditRows.map(mapH),
+      tieOut, hasDiff: diffCount>0, diffCount, diffAmountFmt: fmt(diffAmount),
+      qboDebitFmt:fmt(qboDebit), puzDebitFmt:fmt(puzDebit), qboCreditFmt:fmt(qboCredit), puzCreditFmt:fmt(puzCredit),
+      hjeQboTotalFmt:fmt(qboCredit), hjePuzTotalFmt:fmt(puzCredit),
+      tieColor: tieOut ? 'var(--text-positive)' : 'var(--text-error)', tieSymbol: tieOut ? '=' : '≠',
+      hjeFootnote: tieOut ? 'Balanced — debits equal credits and Puzzle equals QuickBooks.' : (diffCount + ' account still needs reconciliation before you can go live.'),
+      reconciling: s.reconciling!==null, notReconciling: s.reconciling===null, reconcilingRow,
+      confirmReconcile:this.confirmReconcile, cancelReconcile:this.cancelReconcile, approveHje:this.approveHje,
+      approveHjeClass:'btn btn--primary btn--md'+(tieOut?'':' is-disabled'),
+    };
+  }
+}
+</script>
+</body>
+</html>

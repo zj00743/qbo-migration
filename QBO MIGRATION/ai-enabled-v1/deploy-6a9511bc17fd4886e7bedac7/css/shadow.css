@@ -1,0 +1,21 @@
+/* =========================================================================
+   Puzzle — Shadow
+   =========================================================================
+   ONE shadow token. Mode-invariant. Use for any elevated surface that
+   lifts off the page: cards, popovers, modals, menus, dropdowns,
+   floating toolbars, dialogs.
+
+   Rules:
+   1. Components reference `--shadow` only — never hard-code a box-shadow,
+      and never reference --black-200 directly for shadow purposes.
+   2. Do not introduce --shadow-sm / --shadow-lg etc. without a deliberate
+      design decision. Elevation is binary: lifted, or not.
+   3. Shadows are mode-invariant. If a future surface requires a different
+      shadow per mode, add it to theme.css.
+   4. Pair --shadow with an opaque background. Translucent surfaces won't
+      render the shadow predictably.
+   ========================================================================= */
+
+:root {
+  --shadow: 0 4px 32px 0 var(--black-200);
+}

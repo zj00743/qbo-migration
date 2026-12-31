@@ -1,0 +1,17 @@
+/* =========================================================================
+   Puzzle — Spacing
+   =========================================================================
+   All spacing tokens. Components reference these — never hard-code px.
+   Base 16px → rem.
+   ========================================================================= */
+
+:root {
+  --space-xs:  0.25rem;  /*  4px — tight gaps, icon internal padding */
+  --space-sm:  0.5rem;   /*  8px — component padding, icon-to-text gap */
+  --space-md:  0.75rem;  /* 12px — large component side padding (44px height) */
+  --space-lg:  1rem;     /* 16px — card internal padding, section gaps */
+  --space-xl:  1.25rem;  /* 20px — panel padding */
+  --space-2xl: 1.5rem;   /* 24px — content section padding */
+  --space-3xl: 2rem;     /* 32px — between major sections */
+  --space-4xl: 3rem;     /* 48px — page-level spacing */
+}

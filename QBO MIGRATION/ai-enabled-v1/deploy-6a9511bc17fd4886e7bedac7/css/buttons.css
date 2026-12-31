@@ -1,0 +1,246 @@
+/* =========================================================================
+   Puzzle — Buttons
+   =========================================================================
+   Mapped from the Jigsaw "Button" + "ButtonAccessory" component-sets
+   (Figma file A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/buttons.md.
+
+   Variant matrix: 9 Types × 3 Sizes × 6 States.
+     Types  — primary, secondary, tertiary, destructive,
+              destructive-secondary, monetize, monetization-secondary,
+              special, special-secondary
+     Sizes  — sm (28), md (36), lg (44)
+     States — default, hover, focused, pressed, loading, disabled
+
+   Fills come straight from the per-variant button tokens in theme.css
+   (--fill-button-{variant}-{state}) — which are already mode-aware — so
+   buttons.css needs no per-mode blocks and owns no primitive values.
+   ========================================================================= */
+
+:root {
+  /* ── Geometry — shared across all types ───────────────────────────────── */
+  --button-radius:        var(--radius-sm);   /* 8px */
+  --button-gap:           var(--space-sm);    /* 8px — slot ↔ label */
+  --button-border-width:  1px;                /* secondary/ghost outlines + focus */
+
+  /* Per-size heights & horizontal padding */
+  --button-height-sm:     var(--component-height-sm);  /* 28 */
+  --button-height-md:     var(--component-height-md);  /* 36 */
+  --button-height-lg:     var(--component-height-lg);  /* 44 */
+  --button-padding-x-sm:  var(--space-md);    /* 12 */
+  --button-padding-x-md:  var(--space-md);    /* 12–16 */
+  --button-padding-x-lg:  var(--space-lg);    /* 16 */
+  --button-font-sm:       var(--font-button-sm);   /* 13 / medium */
+  --button-font-md:       var(--font-button-md);   /* 14 / medium */
+  --button-font-lg:       var(--font-button-lg);   /* 14 / medium */
+
+  /* Accessory icon is 16px at every size */
+  --button-icon:          1rem;               /* 16px */
+
+  /* Focus ring — purple --outline-special, both modes (does not change fill) */
+  --button-focus-ring:    0 0 0 2px var(--outline-special);
+}
+
+/* =========================================================================
+   .btn — base
+   =========================================================================
+   Markup contract:
+     <button class="btn btn--primary btn--md">
+       <span class="btn-accessory"><svg class="btn-icon">…</svg></span>   (hasLeftIcon)
+       <span class="btn-label">Click me</span>                            (hasLabel)
+       <span class="btn-accessory"><svg class="btn-icon">…</svg></span>   (hasRightIcon)
+     </button>
+
+   Type:  .btn--{type}   ·  Size: .btn--sm | .btn--md | .btn--lg
+   State: live :hover / :active / :focus-visible, or forced
+          .is-hover .is-focused .is-pressed .is-loading .is-disabled
+   Icon-only: add .btn--icon (drops label padding → square).
+   ========================================================================= */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-gap);
+  height: var(--button-height-md);
+  padding: 0 var(--button-padding-x-md);
+  border-radius: var(--button-radius);
+  border: var(--button-border-width) solid transparent;
+  background: transparent;
+  font: var(--button-font-md);
+  line-height: 1;
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 80ms ease, border-color 80ms ease, box-shadow 80ms ease;
+}
+
+.btn-label { line-height: 1; }
+
+.btn-accessory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.btn-icon {
+  width: var(--button-icon);
+  height: var(--button-icon);
+  display: block;
+  color: currentColor;   /* accessory glyph inherits the button foreground */
+}
+.btn-icon svg { width: 100%; height: 100%; display: block; }
+
+/* ── Size modifiers ─────────────────────────────────────────────────────── */
+.btn--sm { height: var(--button-height-sm); padding: 0 var(--button-padding-x-sm); font: var(--button-font-sm); }
+.btn--md { height: var(--button-height-md); padding: 0 var(--button-padding-x-md); font: var(--button-font-md); }
+.btn--lg { height: var(--button-height-lg); padding: 0 var(--button-padding-x-lg); font: var(--button-font-lg); }
+
+/* Icon-only → square of the button height */
+.btn--icon { padding: 0; aspect-ratio: 1 / 1; }
+.btn--icon.btn--sm { width: var(--button-height-sm); }
+.btn--icon.btn--md { width: var(--button-height-md); }
+.btn--icon.btn--lg { width: var(--button-height-lg); }
+
+/* =========================================================================
+   Types — fill from --fill-button-{variant}-{state}; foreground per family
+   =========================================================================
+   Default / Hover / Pressed fills are wired below for both live (:hover/
+   :active) and forced (.is-hover/.is-pressed) states.
+   ========================================================================= */
+
+/* ── Filled families ─────────────────────────────────────────────────────
+   Primary (positive) · Destructive (error) · Monetize · Special.          */
+.btn--primary     { background: var(--fill-button-primary-default);     color: var(--icon-button); }
+.btn--destructive { background: var(--fill-button-destructive-default); color: var(--text-on-error); }
+.btn--monetize    { background: var(--fill-button-monetize-default);    color: var(--icon-button); }
+.btn--special     { background: var(--fill-button-special-default);     color: var(--icon-button); }
+
+.btn--primary:hover,     .btn--primary.is-hover     { background: var(--fill-button-primary-hover); }
+.btn--destructive:hover, .btn--destructive.is-hover { background: var(--fill-button-destructive-hover); }
+.btn--monetize:hover,    .btn--monetize.is-hover    { background: var(--fill-button-monetize-hover); }
+.btn--special:hover,     .btn--special.is-hover     { background: var(--fill-button-special-hover); }
+
+.btn--primary:active,     .btn--primary.is-pressed     { background: var(--fill-button-primary-pressed); }
+.btn--destructive:active, .btn--destructive.is-pressed { background: var(--fill-button-destructive-pressed); }
+.btn--monetize:active,    .btn--monetize.is-pressed    { background: var(--fill-button-monetize-pressed); }
+.btn--special:active,     .btn--special.is-pressed     { background: var(--fill-button-special-pressed); }
+
+/* ── Neutral secondary trio ──────────────────────────────────────────────
+   Secondary · Destructive Secondary · Monetization Secondary share the
+   --fill-button-secondary-* ramp; they differ in foreground + outline.    */
+.btn--secondary,
+.btn--destructive-secondary {
+  background: var(--fill-button-secondary-default);
+}
+.btn--secondary:hover, .btn--secondary.is-hover,
+.btn--destructive-secondary:hover, .btn--destructive-secondary.is-hover {
+  background: var(--fill-button-secondary-hover);
+}
+.btn--secondary:active, .btn--secondary.is-pressed,
+.btn--destructive-secondary:active, .btn--destructive-secondary.is-pressed {
+  background: var(--fill-button-secondary-pressed);
+}
+
+.btn--secondary             { color: var(--text-primary); }
+.btn--destructive-secondary { color: var(--text-error); }
+
+/* ── Ghost families ──────────────────────────────────────────────────────
+   Tertiary · Special Secondary share the transparent --fill-button-tertiary-*
+   ramp; Special Secondary adds the special outline + foreground.          */
+.btn--tertiary,
+.btn--monetization-secondary,
+.btn--special-secondary {
+  background: var(--fill-button-tertiary-default);
+}
+.btn--tertiary:hover, .btn--tertiary.is-hover,
+.btn--monetization-secondary:hover, .btn--monetization-secondary.is-hover,
+.btn--special-secondary:hover, .btn--special-secondary.is-hover {
+  background: var(--fill-button-tertiary-hover);
+}
+.btn--tertiary:active, .btn--tertiary.is-pressed,
+.btn--monetization-secondary:active, .btn--monetization-secondary.is-pressed,
+.btn--special-secondary:active, .btn--special-secondary.is-pressed {
+  background: var(--fill-button-tertiary-pressed);
+}
+
+.btn--tertiary { color: var(--text-primary); }
+.btn--monetization-secondary {
+  color: var(--text-monetize);
+  border-color: var(--outline-monetize);
+}
+/* Special Secondary: neutral label, special outline, + a soft purple glow.
+   The purple is carried by the border + glow, never the text. */
+.btn--special-secondary {
+  color: var(--text-primary);
+  border-color: var(--outline-special);
+  box-shadow: 0 0 4px var(--purple-500);
+}
+/* Focus ring must still read — stack the ring over the glow. */
+.btn--special-secondary:focus-visible,
+.btn--special-secondary.is-focused {
+  box-shadow: var(--button-focus-ring), 0 0 4px var(--purple-500);
+}
+
+/* =========================================================================
+   State — Focused (adds ring, keeps fill)
+   ========================================================================= */
+.btn:focus { outline: none; }
+.btn:focus-visible,
+.btn.is-focused {
+  box-shadow: var(--button-focus-ring);
+  outline: none;
+}
+
+/* =========================================================================
+   State — Loading (hide content, square of height, spinner, keep fill)
+   ========================================================================= */
+.btn.is-loading {
+  color: transparent;
+  pointer-events: none;
+  padding: 0;
+  aspect-ratio: 1 / 1;
+}
+.btn.is-loading.btn--sm { width: var(--button-height-sm); }
+.btn.is-loading.btn--md { width: var(--button-height-md); }
+.btn.is-loading.btn--lg { width: var(--button-height-lg); }
+.btn.is-loading .btn-label,
+.btn.is-loading .btn-accessory { visibility: hidden; }
+
+.btn.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 1rem; height: 1rem;
+  margin: -0.5rem 0 0 -0.5rem;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.8s linear infinite;
+}
+/* spinner inherits each family's resting foreground */
+.btn--primary.is-loading::after,
+.btn--monetize.is-loading::after,
+.btn--special.is-loading::after            { color: var(--icon-button); }
+.btn--destructive.is-loading::after        { color: var(--text-on-error); }
+.btn--secondary.is-loading::after,
+.btn--tertiary.is-loading::after           { color: var(--text-primary); }
+.btn--destructive-secondary.is-loading::after  { color: var(--text-error); }
+.btn--monetization-secondary.is-loading::after { color: var(--text-monetize); }
+.btn--special-secondary.is-loading::after      { color: var(--text-primary); }
+
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
+/* =========================================================================
+   State — Disabled (applied last; wins over fill / hover / focus)
+   ========================================================================= */
+.btn:disabled,
+.btn.is-disabled {
+  background: var(--fill-button-disabled) !important;
+  color: var(--text-disabled) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+  pointer-events: none;
+}

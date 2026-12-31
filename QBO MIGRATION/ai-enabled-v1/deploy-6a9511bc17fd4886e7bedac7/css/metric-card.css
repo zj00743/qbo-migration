@@ -1,0 +1,681 @@
+/* =========================================================================
+   Puzzle — Metric Card
+   =========================================================================
+   Spec: uploads/metric-card.md.
+
+   A dashboard card surfacing one KPI — title row, value row (value +
+   secondary + trend + estimated + graphical trend), an embedded chart, and
+   a bordered footer action. It composes existing components (Segmented
+   Control, Button, Tag) and nests a chart family (vertical/horizontal bar,
+   line, step, donut) plus Metric Trend / Graphical Trend sub-components.
+
+   Structure (markup contract):
+     <article class="metric-card" data-state="default">
+       <span class="metric-graphical-trend metric-graphical-trend--hero"> … svg</span> (showGraphicalTrend)
+       <div class="metric-card-head">
+         <div class="metric-title-row">
+           <span class="metric-title">Metric title</span>
+           <span class="metric-period">May 27, 2026</span>      (showPeriod)
+           <button class="metric-hide" …>👁</button>             (Show/Hide)
+           <span class="metric-accessory"> … seg / dropdown</span> (showRightIcon)
+         </div>
+         <div class="metric-value-row">
+           <span class="metric-value">$0.00</span>
+           <span class="metric-secondary">(19 months)</span>     (showSecondaryValue)
+           <span class="metric-trend metric-trend--up-positive"> … </span> (showMetricTrend)
+           <span class="tag … metric-estimated"> … </span>       (showEstimated)
+         </div>
+       </div>
+       <div class="metric-chart"> … ActiveChart …</div>          (showChart, full-bleed)
+       <footer class="metric-footer"> … Tertiary Button …</footer> (footerActions)
+     </article>
+
+   State (data-state): default | hide-value | loading | gating-partial |
+   gating-full. States mask/overlay rather than remove, so layout is
+   preserved across all five.
+
+   Visual language (refined to the Jigsaw frames):
+     • Card        — solid elevated surface, hairline border, --radius-md.
+     • Bars        — fat, fully-rounded "pills"; the estimated bar is a
+                     dashed-outline hatched ghost.
+     • Line/area   — smooth curves over a soft top→bottom series gradient.
+     • Trend line  — dotted overlay through bar tops.
+     • Graphical   — a sparkline that rises to a glowing accent end-dot,
+                     floated into the card's top-right as a flourish.
+     • Donut       — thin partial-fill ring over a faint track, paired with
+                     big % stats.
+
+   Every value resolves through mode-aware semantic theme tokens; chart
+   series colors draw from the accent --fill-*-base families. This file owns
+   no per-mode blocks and no primitive color/px/font values.
+   ========================================================================= */
+
+:root {
+  /* ── Card geometry ──────────────────────────────────────────────────── */
+  --metric-card-width:    363px;
+  --metric-card-radius:   var(--radius-md);    /* 12px */
+  --metric-card-pad:      var(--space-lg);     /* 16px */
+  --metric-card-fill:     var(--surface-panel-base);
+  --metric-card-border:   var(--outline-subdue);
+
+  /* ── Row rhythm ─────────────────────────────────────────────────────── */
+  --metric-title-gap:     var(--space-sm);     /*  8px — title-row slot gap */
+  --metric-value-gap:     var(--space-sm);     /*  8px — value-row slot gap */
+  --metric-head-gap:      var(--space-md);     /* 12px — title → value */
+
+  /* ── Chart ──────────────────────────────────────────────────────────── */
+  --metric-chart-height:  120px;
+  --metric-chart-gap:     var(--space-lg);     /* head → chart */
+  --metric-axis-color:    var(--text-tertiary);
+  --metric-axis-font:     var(--font-body-xxs-regular);  /* 10 / regular */
+
+  /* ── Footer ─────────────────────────────────────────────────────────── */
+  --metric-footer-min:    2.75rem;             /* 44px */
+  --metric-footer-pad-x:  var(--space-lg);     /* 16px */
+  --metric-footer-pad-y:  var(--space-md);     /* 12px */
+
+  /* ── Hide-value blur amount ─────────────────────────────────────────── */
+  --metric-value-blur:    7px;
+
+  /* ── Chart series palette ───────────────────────────────────────────────
+     Primary series = special (purple); the rest pull from pink / info (blue)
+     / monetize (yellow). Negative bars read error. */
+  --metric-series-1: var(--fill-special-base);   /* purple — primary */
+  --metric-series-2: var(--pink-500);             /* pink */
+  --metric-series-3: var(--fill-info-base);       /* blue */
+  --metric-series-4: var(--fill-monetize-base);   /* yellow */
+  --metric-series-neg: var(--fill-error-base);    /* error — negatives */
+  --metric-series-track: var(--fill-transparent-subdue);  /* faint track / comparison */
+  --metric-bar-radius: 6px;                       /* fat-pill bar corners */
+}
+
+/* =========================================================================
+   Card shell
+   ========================================================================= */
+.metric-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--metric-card-width);
+  border: 1px solid var(--metric-card-border);
+  border-radius: var(--metric-card-radius);
+  background: var(--metric-card-fill);
+  font-family: var(--font-family-sans);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+/* Head — padded; chart bleeds full-width below it. */
+.metric-card-head {
+  position: relative;
+  z-index: 2;   /* text/controls paint over the hero sparkline; gaps reveal it */
+  display: flex;
+  flex-direction: column;
+  gap: var(--metric-head-gap);
+  padding: var(--metric-card-pad) var(--metric-card-pad) 0;
+}
+
+/* =========================================================================
+   Title row — title · period · hide toggle · accessory
+   ========================================================================= */
+.metric-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--metric-title-gap);
+  min-height: 1.75rem;   /* reserve height so accessory doesn't shift the row */
+}
+.metric-title {
+  font: var(--font-h4);            /* 14 / medium */
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.metric-period {
+  font: var(--font-body-xs-regular);   /* 12 / regular */
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.metric-hide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--icon-tertiary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.metric-hide:hover { color: var(--icon-secondary); }
+.metric-hide svg { width: 1rem; height: 1rem; display: block; }
+
+/* Accessory (Segmented Control / Dropdown) pushes to the right edge. */
+.metric-accessory {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;   /* sits over the hero sparkline */
+}
+
+/* =========================================================================
+   Value row — value · secondary · trend · estimated
+   ========================================================================= */
+.metric-value-row {
+  display: flex;
+  align-items: center;
+  gap: var(--metric-value-gap);
+  flex-wrap: wrap;
+}
+.metric-value {
+  font: var(--font-h2);            /* 24 / medium */
+  color: var(--text-highlight);
+  letter-spacing: -0.01em;
+}
+.metric-secondary {
+  font: var(--font-body-md-medium);   /* 14 / medium */
+  color: var(--text-positive);
+  white-space: nowrap;
+}
+
+/* Estimated marker — outline Tag w/ an alert (triangle) icon. */
+.metric-estimated { color: var(--text-secondary); }
+.metric-estimated .tag-icon { color: var(--icon-tertiary); }
+
+/* =========================================================================
+   Graphical Trend — sparkline rising to a glowing accent end-dot
+   =========================================================================
+   Base (inline, e.g. in sub-component demos): a 100×32 sparkline.
+   --hero: floated into the card's top-right as a flourish, larger.
+   ========================================================================= */
+.metric-graphical-trend {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--fill-positive-base);
+}
+.metric-graphical-trend svg { display: block; width: 100px; height: 32px; overflow: visible; }
+.metric-graphical-trend--up   { color: var(--fill-positive-base); }
+.metric-graphical-trend--down { color: var(--fill-error-base); }
+
+.metric-graphical-trend--hero {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  width: 150px;
+  height: 78px;
+  z-index: 1;
+  pointer-events: none;
+}
+.metric-graphical-trend--hero svg { width: 150px; height: 78px; }
+
+/* The sparkline stroke + glowing terminal dot. */
+.metric-spark-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.metric-spark-dot  { fill: currentColor; filter: drop-shadow(0 0 4px currentColor); }
+
+/* =========================================================================
+   Metric Trend — ▲/▼ + %  (direction = arrow, sentiment = color)
+   ========================================================================= */
+.metric-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--font-body-xs-medium);   /* 12 / medium */
+  white-space: nowrap;
+}
+.metric-trend-arrow {
+  display: inline-flex;
+  width: 0.625rem;
+  height: 0.625rem;
+}
+.metric-trend-arrow svg { width: 100%; height: 100%; display: block; }
+.metric-trend--down-positive .metric-trend-arrow,
+.metric-trend--down-negative .metric-trend-arrow { transform: rotate(180deg); }
+.metric-trend--up-positive,
+.metric-trend--down-positive { color: var(--text-positive); }
+.metric-trend--up-negative,
+.metric-trend--down-negative { color: var(--text-error); }
+
+/* =========================================================================
+   Chart wrapper (ActiveChart) — full-bleed under the head
+   ========================================================================= */
+.metric-chart {
+  position: relative;
+  margin-top: var(--metric-chart-gap);
+}
+.metric-chart-svg {
+  display: block;
+  width: 100%;
+  height: var(--metric-chart-height);
+  overflow: visible;
+}
+
+/* Series fills — apply to <rect>/<path>/<circle> via class. */
+.series-1 { fill: var(--metric-series-1); }
+.series-2 { fill: var(--metric-series-2); }
+.series-3 { fill: var(--metric-series-3); }
+.series-4 { fill: var(--metric-series-4); }
+.series-neg { fill: var(--metric-series-neg); }
+.series-track { fill: var(--metric-series-track); }
+
+/* Stroked series (line / step / multi-line). */
+.series-1-stroke { stroke: var(--metric-series-1); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.series-2-stroke { stroke: var(--metric-series-2); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.series-3-stroke { stroke: var(--metric-series-3); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Estimated / projected bar — dashed-outline hatched ghost. */
+.metric-bar-estimated { fill: var(--metric-series-1); opacity: 0.16; }
+.metric-bar-estimated-outline {
+  fill: none;
+  stroke: var(--metric-series-1);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}
+
+/* Dotted trend line over a bar chart (showTrendLine). */
+.metric-trendline {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.metric-trenddot { fill: var(--text-highlight); }
+
+/* X-axis labels under bar/line/step charts (showAxis). */
+.metric-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-sm) var(--metric-card-pad) 0;
+  font: var(--metric-axis-font);
+  color: var(--metric-axis-color);
+}
+.metric-axis span { white-space: nowrap; }
+
+/* Legend (multi-series / stacked / donut). */
+.metric-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--metric-card-pad) 0;
+  font: var(--metric-axis-font);
+  color: var(--text-secondary);
+}
+.metric-legend-item { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.metric-legend-dot { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; flex-shrink: 0; }
+
+/* =========================================================================
+   Donut — thin partial-fill ring(s) + big % stats
+   ========================================================================= */
+.metric-donut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+  padding: var(--space-sm) var(--metric-card-pad) 0;
+}
+.metric-donut-svg { flex-shrink: 0; width: 72px; height: 72px; display: block; }
+.metric-donut-track { fill: none; stroke: var(--metric-series-track); }
+.metric-donut-stats { display: flex; gap: var(--space-2xl); }
+.metric-donut-stat { display: flex; flex-direction: column; gap: var(--space-xs); }
+.metric-donut-pct { font: var(--font-h2); color: var(--text-highlight); }
+.metric-donut-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--metric-axis-font);
+  color: var(--text-tertiary);
+}
+.metric-donut-center { font: var(--font-body-sm-medium); fill: var(--text-highlight); }
+.metric-donut-sub { font: var(--metric-axis-font); fill: var(--text-tertiary); }
+
+/* =========================================================================
+   Footer action — bordered, holds a Tertiary (ghost) Button
+   ========================================================================= */
+.metric-footer {
+  display: flex;
+  align-items: center;
+  min-height: var(--metric-footer-min);
+  margin-top: var(--space-lg);
+  padding: var(--metric-footer-pad-y) var(--metric-footer-pad-x);
+  border-top: 1px solid var(--metric-card-border);
+}
+.metric-footer .btn { padding-left: 0; padding-right: 0; }
+/* Trailing kebab (overflow menu) pinned to the footer's right edge. */
+.metric-footer-kebab {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--icon-tertiary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.metric-footer-kebab:hover { color: var(--icon-secondary); }
+.metric-footer-kebab svg { width: 1.125rem; height: 1.125rem; display: block; }
+
+/* =========================================================================
+   States
+   ========================================================================= */
+
+/* ── Hide value — blur the value text, preserve layout ──────────────────── */
+.metric-card[data-state="hide-value"] .metric-value,
+.metric-card[data-state="gating-full"] .metric-value {
+  filter: blur(var(--metric-value-blur));
+  user-select: none;
+}
+
+/* Loading masks the value as a skeleton block (no number to show yet). */
+.metric-value-skeleton {
+  display: inline-block;
+  width: 7rem;
+  height: 1.5rem;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(90deg,
+    var(--fill-transparent-more-subdue) 0%,
+    var(--fill-transparent-subdue) 50%,
+    var(--fill-transparent-more-subdue) 100%);
+  background-size: 200% 100%;
+  animation: metric-shimmer 1.2s linear infinite;
+}
+.metric-value-skeleton--sm { width: 9rem; height: 0.875rem; }
+@keyframes metric-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .metric-value-skeleton { animation: none; } }
+
+/* ── Loading / gating overlays sit over the chart, centered ─────────────── */
+.metric-chart-overlay {
+  position: absolute;
+  inset: 0 0 var(--space-lg) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+/* Faint chart silhouette beneath the overlay (Loading / gating / Empty). */
+.metric-card[data-state="loading"] .metric-chart-svg,
+.metric-card[data-state="loading"] .metric-axis,
+.metric-card[data-state="gating-partial"] .metric-chart-svg,
+.metric-card[data-state="gating-full"] .metric-chart-svg,
+.metric-card[data-state="empty"] .metric-chart-svg,
+.metric-card[data-state="empty"] .metric-axis,
+.metric-card[data-state="empty"] .metric-list {
+  opacity: 0.4;
+}
+/* Empty also fades the value-row so the "connect accounts" CTA leads. */
+.metric-card[data-state="empty"] .metric-value-row { opacity: 0.4; }
+
+/* Pill that holds the overlay message (Syncing / No data). */
+.metric-overlay-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--surface-moreElevated);
+  border: 1px solid var(--outline-subdue);
+  font: var(--font-body-xs-medium);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Syncing spinner. */
+.metric-spinner {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--text-tertiary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: metric-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes metric-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .metric-spinner { animation: none; } }
+
+/* =========================================================================
+   EmptyChart / LoadingChart placeholders (standalone)
+   ========================================================================= */
+.metric-placeholder { position: relative; }
+.metric-placeholder-art { opacity: 0.32; }
+.metric-placeholder .metric-overlay-pill,
+.metric-placeholder-text {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+}
+
+/* Faint placeholder geometry inherits the muted foreground. */
+.metric-placeholder-art .series-1,
+.metric-placeholder-art rect,
+.metric-placeholder-art circle { fill: var(--text-tertiary); }
+.metric-placeholder-art path[fill="none"],
+.metric-placeholder-art polyline { stroke: var(--text-tertiary); }
+
+/* =========================================================================
+   .List / .itemStatus — a list "chart"
+   =========================================================================
+   <div class="metric-list">
+     <a class="metric-item">
+       <span class="metric-item-logo"> … 28px brand symbol … </span>   (hasBrandlogo)
+       <span class="metric-item-text">
+         <span class="metric-item-title">Item</span>
+         <span class="metric-item-sub"><i>icon</i> Sub-text</span>      (hasSubText)
+       </span>
+       <span class="metric-item-status">5 of 11 tasks completed</span> (status label)
+       <span class="metric-status-icon …"> … 16px glyph </span>         (hasStatus)
+       <span class="metric-item-tag">12</span>                          (hasTag)
+       <span class="metric-item-chevron">›</span>                       (hasChevron)
+     </a> …
+   </div>
+   The list is full-bleed; each row carries a top hairline (the first row's
+   is suppressed since the head already supplies an edge).
+   ========================================================================= */
+.metric-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--metric-chart-gap);
+}
+.metric-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 2.75rem;                /* 44px */
+  padding: var(--space-sm) var(--metric-card-pad);
+  border-top: 1px solid var(--outline-most-subdue);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.metric-item:first-child { border-top: 0; }
+.metric-item:hover { background: var(--surface-elevated); }
+
+/* 28px rounded brand symbol w/ hairline. */
+.metric-item-logo {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--outline-more-subdue);
+  overflow: hidden;
+  display: inline-flex;
+}
+.metric-item-logo img,
+.metric-item-logo svg { width: 100%; height: 100%; display: block; }
+
+/* Title + sub-text stack. */
+.metric-item-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.metric-item-title {
+  font: var(--font-body-xs-regular);   /* 12 */
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.metric-item-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--font-body-xxs-regular);  /* 10 */
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.metric-item-sub svg { width: 0.75rem; height: 0.75rem; display: block; color: var(--icon-special); }
+
+/* Status label — right-aligned, pushed to the trailing cluster. */
+.metric-item-status {
+  margin-left: auto;
+  font: var(--font-body-xxs-regular);  /* 10 */
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+/* Trailing slots after the status label keep their own rhythm. */
+.metric-item-status + * { margin-left: var(--space-sm); }
+
+/* Count tag — small neutral chip. */
+.metric-item-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.25rem;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-xs);
+  background: var(--fill-transparent-more-subdue);
+  font: var(--font-body-xs-medium);    /* 12 */
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+.metric-item-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--icon-tertiary);
+}
+.metric-item-chevron svg { width: 1rem; height: 1rem; display: block; }
+
+/* ── Status icon set — 16px leading state glyph ──────────────────────────
+   Default / loading = progress ring; alert = warning; done = check. */
+.metric-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.metric-status-icon svg { width: 1rem; height: 1rem; display: block; }
+.metric-status-icon--default .ring-track,
+.metric-status-icon--loading .ring-track { stroke: var(--fill-transparent-subdue); }
+.metric-status-icon--default .ring-value { stroke: var(--fill-positive-base); }
+.metric-status-icon--loading .ring-value { stroke: var(--text-tertiary); }
+.metric-status-icon--loading svg { animation: metric-spin 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .metric-status-icon--loading svg { animation: none; } }
+.metric-status-icon--alert { color: var(--icon-warning); }
+.metric-status-icon--done  { color: var(--fill-positive-base); }
+
+/* List placeholder rows (Empty / Loading List). */
+.metric-list-skel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 2.75rem;
+  padding: var(--space-sm) var(--metric-card-pad);
+  border-top: 1px solid var(--outline-most-subdue);
+}
+.metric-list-skel-row:first-child { border-top: 0; }
+.metric-skel {
+  background: var(--fill-transparent-more-subdue);
+  border-radius: var(--radius-xs);
+}
+.metric-skel--logo { width: 1.75rem; height: 1.75rem; border-radius: var(--radius-full); flex-shrink: 0; }
+.metric-skel--title { width: 5rem; height: 0.625rem; }
+.metric-skel--sub { width: 3.25rem; height: 0.5rem; margin-top: 4px; }
+.metric-skel--end { margin-left: auto; width: 4rem; height: 0.625rem; }
+
+/* =========================================================================
+   .Details — expandable supporting-data panel (Insights | Report)
+   =========================================================================
+   <div class="metric-details">
+     <div class="metric-accessory metric-details-tabs"> … Segmented … </div> (showDetailTabs)
+     <div class="metric-insights"> … insight cards … </div>     (Style = Insights)
+     —or—
+     <table class="metric-report"> … groups … </table>          (Style = Report)
+   </div>
+   ========================================================================= */
+.metric-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--metric-card-pad);
+}
+.metric-details-tabs { margin: 0; }
+.metric-details-tabs .segmented { width: 100%; }
+
+/* ── Insights — stack of lightbulb insight cards ─────────────────────────── */
+.metric-insights { display: flex; flex-direction: column; gap: var(--space-md); }
+.metric-insight {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+}
+.metric-insight-chip {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-moreElevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-tertiary);
+}
+.metric-insight-chip svg { width: 1rem; height: 1rem; display: block; }
+.metric-insight-body {
+  font: var(--font-body-xs-regular);   /* 12 */
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+/* Highlighted figures within the insight body. */
+.metric-insight-body b,
+.metric-figure { color: var(--text-special); font-weight: inherit; }
+
+/* ── Report — grouped brand-logo key/value ledger ────────────────────────── */
+.metric-report { width: 100%; border-collapse: collapse; }
+.metric-report-group th {
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--outline-more-subdue);
+  font: var(--font-body-xs-medium);    /* 12 / medium */
+  text-align: left;
+}
+.metric-report-group .metric-report-name { color: var(--text-secondary); }
+.metric-report-group .metric-report-total { color: var(--text-primary); text-align: right; }
+.metric-report-row td {
+  padding: var(--space-sm) 0;
+  vertical-align: middle;
+}
+.metric-report-row td:first-child { width: 100%; }
+.metric-report-acct { display: flex; align-items: center; gap: var(--space-md); }
+.metric-report-acct .metric-item-logo { width: 1.75rem; height: 1.75rem; }
+.metric-report-label { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.metric-report-label .name { font: var(--font-body-xs-medium); color: var(--text-primary); white-space: nowrap; }
+.metric-report-label .sub  { font: var(--font-body-xxs-medium); color: var(--text-secondary); white-space: nowrap; }
+.metric-report-amt {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: var(--space-md);
+  font: var(--font-body-xs-medium);
+  color: var(--text-primary);
+}

@@ -1,0 +1,169 @@
+/* =========================================================================
+   Puzzle — Tabs
+   =========================================================================
+   Mapped from the Jigsaw "TabToggle" + "TabGroup" component-sets (Figma file
+   A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/tabs.md.
+
+   A horizontal row of navigational tabs that switch between sibling views.
+   Exactly one tab is active; the active tab is marked by an UNDERLINE
+   indicator (a 2px bottom border, not a separate element) plus full-contrast
+   medium-weight text. Tabs sit on a shared 1px baseline rule — distinct from
+   segmented controls, which sit inside a filled track.
+
+   Two levels:
+     .tab-toggle  · one tab — optional leading icon (14px box / 16px glyph)
+                    + label, centered, 8px gap; bottom border carries the
+                    active indicator.
+     .tab-group   · the row — flex, 24px gap, 24px horizontal padding, with a
+                    1px --outline-subdue baseline the active underline overlaps.
+
+   TabToggle properties:
+     State       · Default | Hover | Active | Disabled
+     isSelected? · Yes / No        (Active/Hover→Yes; Default/Hover/Disabled→No)
+     Size        · S (36) | L (52)
+     hasIcon     · True / False
+
+   The underline mechanic keeps heights identical: the active tab uses a 2px
+   solid --outline-most-highlight bottom border; inactive tabs reserve the
+   same space with a 4px TRANSPARENT bottom border.
+
+   All values reference semantic theme tokens (mode-aware). tabs.css owns no
+   primitive values and no per-mode blocks.
+   ========================================================================= */
+
+:root {
+  /* ── TabToggle geometry ─────────────────────────────────────────────── */
+  --tab-height-sm:        var(--component-height-md);  /* 36 — S, size.md "tabs (S)" */
+  --tab-height-lg:        var(--component-height-xl);  /* 52 — L */
+
+  --tab-gap:              var(--space-sm);   /* 8px — icon ↔ label */
+  --tab-icon-box:         0.875rem;          /* 14px container */
+  --tab-icon-glyph:       1rem;              /* 16px glyph */
+
+  --tab-pad-top:          var(--space-xs);   /* 4px */
+  --tab-pad-bottom:       var(--space-sm);   /* 8px */
+  --tab-underline-active: 2px;               /* active bottom border */
+  --tab-underline-space:  4px;               /* transparent reserve (inactive) */
+
+  --tab-font-resting:     var(--font-body-sm-regular); /* 13 regular */
+  --tab-font-strong:      var(--font-body-sm-medium);  /* 13 medium */
+
+  /* ── TabGroup ───────────────────────────────────────────────────────── */
+  --tab-group-gap:        var(--space-2xl);  /* 24px between tabs */
+  --tab-group-pad-x:      var(--space-2xl);  /* 24px horizontal padding */
+  --tab-group-rule:       1px;               /* baseline rule weight */
+}
+
+/* =========================================================================
+   .tab-toggle — one tab
+   =========================================================================
+   Markup:
+     <button class="tab-toggle" type="button">
+       <span class="tab-icon"> … svg … </span>     (hasIcon = True)
+       <span class="tab-label">Tab</span>
+     </button>
+
+   Size:    .tab-toggle--lg   (L = 52; base = S = 36)
+   Select:  .is-selected      (isSelected = Yes → underline + highlight label)
+   State:   live :hover / forced .is-hover · .is-disabled
+   ========================================================================= */
+.tab-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tab-gap);
+  height: var(--tab-height-sm);
+  padding: var(--tab-pad-top) 0 var(--tab-pad-bottom);
+  /* Inactive: reserve the underline's space with a transparent border so the
+     box height never shifts when a tab becomes active. */
+  border: 0;
+  border-bottom: var(--tab-underline-space) solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--tab-font-resting);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 80ms ease, border-color 80ms ease;
+}
+.tab-toggle--lg { height: var(--tab-height-lg); }
+
+.tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tab-icon-box);
+  height: var(--tab-icon-box);
+  flex-shrink: 0;
+  color: currentColor;   /* icon tint follows label color */
+}
+.tab-icon svg {
+  width: var(--tab-icon-glyph);
+  height: var(--tab-icon-glyph);
+  display: block;
+}
+
+.tab-label {
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+}
+
+/* ── State: Hover (unselected) — label bumps to medium, no underline ───── */
+.tab-toggle:hover,
+.tab-toggle.is-hover {
+  color: var(--text-primary);
+  font: var(--tab-font-strong);
+}
+
+/* ── State: Active / selected — underline + highlight label, medium ────── */
+.tab-toggle.is-selected {
+  color: var(--text-highlight);
+  font: var(--tab-font-strong);
+  /* 2px solid underline sits on top of the group's 1px baseline rule.
+     Bottom border thickens 4→2 (active), so nudge padding +2 to hold height. */
+  border-bottom: var(--tab-underline-active) solid var(--outline-most-highlight);
+  padding-bottom: calc(var(--tab-pad-bottom) + (var(--tab-underline-space) - var(--tab-underline-active)));
+}
+
+/* ── State: Hover on the selected tab — keeps underline, label → primary ─ */
+.tab-toggle.is-selected:hover,
+.tab-toggle.is-selected.is-hover {
+  color: var(--text-primary);
+}
+
+/* ── State: Disabled (unselected) — dimmed, non-interactive, no underline ─ */
+.tab-toggle.is-disabled,
+.tab-toggle:disabled {
+  color: var(--text-disabled);
+  font: var(--tab-font-resting);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* =========================================================================
+   .tab-group — the row + shared baseline
+   =========================================================================
+   Markup:
+     <div class="tab-group" role="tablist">
+       <button class="tab-toggle is-selected"> … </button>
+       <button class="tab-toggle"> … </button>
+       <button class="tab-toggle is-disabled"> … </button>
+     </div>
+
+   Size: add .tab-group--lg to switch every toggle to L. (Authoring helper —
+   the toggles themselves still carry their own --lg modifier.)
+   ========================================================================= */
+.tab-group {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tab-group-gap);
+  padding: 0 var(--tab-group-pad-x);
+  /* 1px baseline rule spanning the full width; active underline overlaps it. */
+  border-bottom: var(--tab-group-rule) solid var(--outline-subdue);
+}
+
+/* Convenience: .tab-group--lg promotes its children to the L height. */
+.tab-group--lg .tab-toggle { height: var(--tab-height-lg); }

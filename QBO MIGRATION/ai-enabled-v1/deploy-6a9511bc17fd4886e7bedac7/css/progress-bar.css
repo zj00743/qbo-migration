@@ -1,0 +1,134 @@
+/* =========================================================================
+   Puzzle — Progress Bar
+   =========================================================================
+   Mapped from the Jigsaw "Progress Bar" component-set (Figma file
+   A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/progress-bar.md.
+
+   A horizontal bar showing how far along a process is. A pill track holds a
+   fill that grows left-to-right with progress, optionally paired with a label.
+
+   Type is the only property:
+     Pagination · a thin (8px) step-progress bar with a label ABOVE; the fill
+                  is the neutral high-contrast --fill-transparent-most-highlight
+                  (white/black) — a quiet, non-colored wizard/step indicator.
+     Schedule   · a thicker (16px) value bar with a TRAILING amount; the fill
+                  is --fill-special-base (purple) and the track carries 2px
+                  inner padding so the fill sits inset.
+
+   Both share a --radius-full track filled with --fill-transparent-subdue and
+   a --radius-full fill. Drive the fill WIDTH from the real completion ratio
+   (inline `style="width:…"` or `--progress`), never a faked fixed width.
+
+   All values reference mode-aware semantic tokens; this file owns no
+   primitive values and no per-mode blocks.
+   ========================================================================= */
+
+:root {
+  /* Only MODE-INVARIANT values live here. Mode-aware color tokens
+     (--fill-transparent-subdue / -most-highlight, --fill-special-base,
+     --text-*) are referenced DIRECTLY in the rules below — aliasing them
+     through :root would freeze them to the dark value, since the preview
+     themes via [data-theme] on an ancestor, not on :root. */
+  --progress-radius:      var(--radius-full);
+
+  /* ── Pagination ─────────────────────────────────────────────────────── */
+  --progress-pagination-height: 0.5rem;   /* 8px track */
+  --progress-pagination-gap:    0.625rem; /* 10px label → track */
+  --progress-pagination-font:   var(--font-body-xs-regular); /* 12 */
+
+  /* ── Schedule ───────────────────────────────────────────────────────── */
+  --progress-schedule-height:   1rem;     /* 16px track */
+  --progress-schedule-pad:      0.125rem; /* 2px inner padding */
+  --progress-schedule-gap:      var(--space-md); /* 12px track → value */
+  --progress-schedule-font:     var(--font-body-md-medium); /* 14 medium */
+}
+
+/* =========================================================================
+   .progress — the track (shared)
+   =========================================================================
+   Markup:
+     <div class="progress" role="progressbar"
+          aria-valuenow="1" aria-valuemin="0" aria-valuemax="7">
+       <span class="progress-fill" style="width: 14.3%"></span>
+     </div>
+
+   The fill width encodes progress — set it inline (style="width:…") or via a
+   --progress custom property (a 0–100 percentage); both are supported.
+   ========================================================================= */
+.progress {
+  position: relative;
+  width: 100%;
+  border-radius: var(--progress-radius);
+  background: var(--fill-transparent-subdue);   /* mode-aware — referenced directly */
+  overflow: hidden;
+}
+.progress-fill {
+  display: block;
+  height: 100%;
+  width: var(--progress, 0%);   /* fallback to inline width if --progress unset */
+  border-radius: var(--progress-radius);
+  transition: width 240ms cubic-bezier(.3,.7,.4,1);
+}
+/* When width is given inline, --progress stays unset and the inline wins. */
+
+/* =========================================================================
+   Type: Pagination — thin track, neutral fill, label ABOVE
+   =========================================================================
+   Markup:
+     <div class="progress-pagination">
+       <span class="progress-label">Step 1 of 7</span>
+       <div class="progress" role="progressbar" …>
+         <span class="progress-fill" style="width: 14.3%"></span>
+       </div>
+     </div>
+   ========================================================================= */
+.progress-pagination {
+  display: flex;
+  flex-direction: column;
+  gap: var(--progress-pagination-gap);
+  width: 100%;
+  font-family: var(--font-family-sans);
+}
+.progress-pagination .progress { height: var(--progress-pagination-height); }
+/* neutral high-contrast fill (white dark / black light) — referenced directly */
+.progress-pagination .progress-fill { background: var(--fill-transparent-most-highlight); }
+
+.progress-label {
+  font: var(--progress-pagination-font);
+  color: var(--text-secondary);
+  line-height: 1;
+}
+
+/* =========================================================================
+   Type: Schedule — thicker track (2px inset fill), trailing value
+   =========================================================================
+   Markup:
+     <div class="progress-schedule">
+       <div class="progress" role="progressbar" …>
+         <span class="progress-fill" style="width: 42%"></span>
+       </div>
+       <span class="progress-value">$8.35</span>
+     </div>
+   ========================================================================= */
+.progress-schedule {
+  display: flex;
+  align-items: center;
+  gap: var(--progress-schedule-gap);
+  width: 100%;
+  font-family: var(--font-family-sans);
+}
+.progress-schedule .progress {
+  flex: 1 1 auto;
+  height: var(--progress-schedule-height);
+  padding: var(--progress-schedule-pad);   /* 2px — fill sits inset */
+}
+.progress-schedule .progress-fill {
+  height: 100%;
+  background: var(--fill-special-base);   /* purple, both modes — referenced directly */
+}
+.progress-value {
+  flex-shrink: 0;
+  font: var(--progress-schedule-font);
+  color: var(--text-highlight);
+  line-height: 1;
+}

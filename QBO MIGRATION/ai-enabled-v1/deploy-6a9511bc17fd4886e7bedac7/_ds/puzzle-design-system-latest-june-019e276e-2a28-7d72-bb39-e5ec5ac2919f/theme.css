@@ -1,0 +1,434 @@
+/* =========================================================================
+   Puzzle — Theme (semantic tokens)
+   =========================================================================
+   Every token expresses a ROLE. Values resolve based on active theme.
+   Components reference these tokens — never colors.css primitives directly.
+
+   Activation:
+     <html>                     → dark (default)
+     <html data-theme="light">  → light
+
+   Toggle by setting data-theme="light" on <html> or any ancestor scope.
+
+   Mapped from the Jigsaw color-token frames (Figma file
+   A1DzJn4K8yuW9oq5hTDFKG, nodes 13286:29521 + 13161:10537):
+     • Text & icons          → --text-* / --icon-*
+     • Surface               → --surface-*  (panel base + shell base split)
+     • Fill / <family>       → --fill-<family>-*   (5 levels)
+     • Fill / Transparent    → --fill-transparent-*
+     • Fill / Inverted       → --fill-inverted-*
+     • Outline               → --outline-*
+     • Fill for Buttons      → --fill-button-{variant}-{state}
+     • Gradient              → --gradient-*
+
+   Naming: the Figma group is "Fill" (formerly "Accent"). Canonical tokens
+   are --fill-<family>-<level>. Legacy --accent-<family>-<level> and the
+   bare --fill-<level> (transparent) names are kept as back-compat aliases
+   at the bottom of this file.
+
+   The Figma "Neutral/neutral" (shell base) is var(--neutral) in colors.css;
+   "Neutral/900" (panel base) is var(--neutral-900).
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   DARK (default)
+   ------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  /* ── Surface ─────────────────────────────────────────────────────────── */
+  --surface-shell-base:     var(--neutral);       /* deepest app canvas */
+  --surface-panel-base:     var(--neutral-subdue);   /* panels — one step lifted */
+  --surface-elevated:       var(--white-25);       /* 2.5% overlay */
+  --surface-moreElevated:   var(--white-50);       /* 5%   overlay — cards, popovers, modals */
+  --surface-base:           var(--surface-shell-base); /* back-compat alias */
+
+  /* ── Icon ── shares the Text & icons set; forwards to --text-* so the two
+     never diverge. Declared INSIDE this theme block (not the bottom alias
+     :root) so nested [data-theme] scopes re-derive icons per mode. */
+  --icon-highlight:  var(--text-highlight);
+  --icon-primary:    var(--text-primary);
+  --icon-secondary:  var(--text-secondary);
+  --icon-tertiary:   var(--text-tertiary);
+  --icon-disabled:   var(--text-disabled);
+  --icon-link:       var(--text-link);
+  --icon-link-hover: var(--text-link-hover);
+  --icon-positive:   var(--text-positive);
+  --icon-monetize:   var(--text-monetize);
+  --icon-error:      var(--text-error);
+  --icon-special:    var(--text-special);
+  --icon-warning:    var(--text-warning);
+  --icon-black:      var(--text-black);
+  --icon-white:      var(--text-white);
+  /* icon-only extras (not part of the shared set) */
+  --icon-button:           var(--black);        /* retained for buttons.css */
+  --icon-button-disabled:  var(--white-300);
+
+  /* ── Text ────────────────────────────────────────────────────────────── */
+  --text-highlight:        var(--white);
+  --text-primary:          var(--white-800);
+  --text-secondary:        var(--white-600);
+  --text-tertiary:         var(--white-400);
+  --text-disabled:         var(--white-200);
+  --text-link:             var(--blue-500);
+  --text-link-hover:       var(--blue-300);
+  --text-positive:         var(--green-500);
+  --text-monetize:         var(--yellow-500);
+  --text-error:            var(--red-400);
+  --text-special:          var(--purple-500);
+  --text-warning:          var(--orange-400);   /* retained — not in new spec list */
+  --text-on-error:         var(--white);         /* retained for components */
+  --text-black:            var(--black);
+  --text-white:            var(--white);
+
+  /* ── Fill — positive (Fill/Positive) ────────────────────────────────── */
+  --fill-positive-more-highlight: var(--green-100);
+  --fill-positive-highlight:      var(--green-300);
+  --fill-positive-base:           var(--green-500);
+  --fill-positive-subdue:         var(--green-700);
+  --fill-positive-more-subdue:    var(--green-900);
+
+  /* ── Fill — info (Fill/Info) ────────────────────────────────────────── */
+  --fill-info-more-highlight: var(--blue-100);
+  --fill-info-highlight:      var(--blue-300);
+  --fill-info-base:           var(--blue-500);
+  --fill-info-subdue:         var(--blue-700);
+  --fill-info-more-subdue:    var(--blue-900);
+
+  /* ── Fill — error (Fill/Error) ──────────────────────────────────────── */
+  --fill-error-more-highlight: var(--red-100);
+  --fill-error-highlight:      var(--red-300);
+  --fill-error-base:           var(--red-500);
+  --fill-error-subdue:         var(--red-700);
+  --fill-error-more-subdue:    var(--red-900);
+
+  /* ── Fill — warning (Fill/Warning) ──────────────────────────────────── */
+  --fill-warning-more-highlight: var(--orange-100);
+  --fill-warning-highlight:      var(--orange-300);
+  --fill-warning-base:           var(--orange-500);
+  --fill-warning-subdue:         var(--orange-700);
+  --fill-warning-more-subdue:    var(--orange-900);
+
+  /* ── Fill — special (Fill/Special) ──────────────────────────────────── */
+  --fill-special-more-highlight: var(--purple-100);
+  --fill-special-highlight:      var(--purple-300);
+  --fill-special-base:           var(--purple-500);
+  --fill-special-subdue:         var(--purple-700);
+  --fill-special-more-subdue:    var(--purple-900);
+
+  /* ── Fill — monetize (Fill/Monetize) ────────────────────────────────── */
+  --fill-monetize-more-highlight: var(--yellow-100);
+  --fill-monetize-highlight:      var(--yellow-300);
+  --fill-monetize-base:           var(--yellow-500);
+  --fill-monetize-subdue:         var(--yellow-700);
+  --fill-monetize-more-subdue:    var(--yellow-900);
+
+  /* ── Fill — transparent (Fill/Transparent) — neutral overlays ───────── */
+  --fill-transparent-most-highlight:  var(--white);
+  --fill-transparent-more-highlight:  var(--white-700);
+  --fill-transparent-highlight:       var(--white-500);
+  --fill-transparent-base:            var(--white-200);
+  --fill-transparent-subdue:          var(--white-100);
+  --fill-transparent-more-subdue:     var(--white-50);
+  --fill-transparent-most-subdue:     var(--white-25);
+
+  /* ── Fill — inverted (Fill/Inverted) ────────────────────────────────── */
+  --fill-inverted-most-highlight:  var(--neutral-900);
+  --fill-inverted-more-highlight:  var(--neutral-800);
+  --fill-inverted-highlight:       var(--neutral-600);
+  --fill-inverted-base:            var(--neutral-400);
+  --fill-inverted-subdue:          var(--neutral-200);
+  --fill-inverted-more-subdue:     var(--neutral-100);
+  --fill-inverted-most-subdue:     var(--white);
+
+  /* ── Outline — stroke counterpart to --fill-transparent-* ───────────── */
+  --outline-most-highlight:  var(--white);
+  --outline-more-highlight:  var(--white-700);
+  --outline-highlight:       var(--white-500);
+  --outline-base:            var(--white-200);
+  --outline-subdue:          var(--white-100);
+  --outline-more-subdue:     var(--white-50);
+  --outline-most-subdue:     var(--white-25);
+  --outline-positive:        var(--green-500);
+  --outline-monetize:        var(--yellow-700);
+  --outline-error:           var(--red-400);
+  --outline-special:         var(--purple-500);
+  --outline-panel-base:      var(--surface-panel-base);
+  --outline-on-brand:        var(--black);    /* retained for buttons.css */
+
+  /* ── Fill for Buttons (per variant × state) ─────────────────────────── */
+  --fill-button-disabled:            var(--surface-elevated);
+  /* Primary */
+  --fill-button-primary-default:     var(--fill-positive-base);
+  --fill-button-primary-hover:       var(--fill-positive-highlight);
+  --fill-button-primary-pressed:     var(--green-600);
+  /* Secondary & Destructive Secondary */
+  --fill-button-secondary-default:   var(--fill-transparent-more-subdue);
+  --fill-button-secondary-hover:     var(--fill-transparent-subdue);
+  --fill-button-secondary-pressed:   var(--surface-shell-base);
+  /* Tertiary & Special Secondary */
+  --fill-button-tertiary-default:    transparent;
+  --fill-button-tertiary-hover:      var(--surface-elevated);
+  --fill-button-tertiary-pressed:    var(--surface-shell-base);
+  /* Destructive Primary */
+  --fill-button-destructive-default: var(--fill-error-base);
+  --fill-button-destructive-hover:   var(--red-400);
+  --fill-button-destructive-pressed: var(--red-600);
+  /* Monetization */
+  --fill-button-monetize-default:    var(--fill-monetize-base);
+  --fill-button-monetize-hover:      var(--yellow-400);
+  --fill-button-monetize-pressed:    var(--yellow-600);
+  /* Special Primary */
+  --fill-button-special-default:     var(--fill-special-base);
+  --fill-button-special-hover:       var(--purple-400);
+  --fill-button-special-pressed:     var(--purple-600);
+
+  /* ── Gradient (mode-invariant; scale-backed) ────────────────────────── */
+  --gradient-educational-nudge:       linear-gradient(90deg, var(--purple-500), var(--green-400));
+  --gradient-purple-yellow:           linear-gradient(90deg, var(--purple-500), var(--yellow-500));
+  --gradient-purple-yellow-outline:   linear-gradient(90deg, var(--purple-600), var(--yellow-600));
+  --gradient-purple-green:            linear-gradient(90deg, var(--purple-500), var(--green-400));
+  --gradient-purple-green-outline:    linear-gradient(90deg, var(--purple-600), var(--green-600));
+}
+
+/* -------------------------------------------------------------------------
+   LIGHT
+   ------------------------------------------------------------------------- */
+[data-theme="light"] {
+  /* ── Surface ─────────────────────────────────────────────────────────── */
+  --surface-shell-base:     var(--white-900);     /* shell — 90% white */
+  --surface-panel-base:     var(--white);          /* panels — solid white */
+  --surface-elevated:       var(--black-25);        /* 2.5% overlay */
+  --surface-moreElevated:   var(--black-50);        /* 5%   overlay */
+  --surface-base:           var(--surface-shell-base); /* back-compat alias */
+
+  /* ── Icon ── shares the Text & icons set; forwards to --text-* per mode. */
+  --icon-highlight:  var(--text-highlight);
+  --icon-primary:    var(--text-primary);
+  --icon-secondary:  var(--text-secondary);
+  --icon-tertiary:   var(--text-tertiary);
+  --icon-disabled:   var(--text-disabled);
+  --icon-link:       var(--text-link);
+  --icon-link-hover: var(--text-link-hover);
+  --icon-positive:   var(--text-positive);
+  --icon-monetize:   var(--text-monetize);
+  --icon-error:      var(--text-error);
+  --icon-special:    var(--text-special);
+  --icon-warning:    var(--text-warning);
+  --icon-black:      var(--text-black);
+  --icon-white:      var(--text-white);
+  /* icon-only extras */
+  --icon-button:           var(--black);
+  --icon-button-disabled:  var(--black-300);
+
+  /* ── Text ────────────────────────────────────────────────────────────── */
+  --text-highlight:        var(--black);
+  --text-primary:          var(--black-900);
+  --text-secondary:        var(--black-700);
+  --text-tertiary:         var(--black-500);
+  --text-disabled:         var(--black-300);
+  --text-link:             var(--blue-600);
+  --text-link-hover:       var(--blue-800);
+  --text-positive:         var(--green-700);
+  --text-monetize:         var(--yellow-700);
+  --text-error:            var(--red-600);
+  --text-special:          var(--purple-700);
+  --text-warning:          var(--orange-600);   /* retained — not in new spec list */
+  --text-on-error:         var(--white);
+  --text-black:            var(--black);
+  --text-white:            var(--white);
+
+  /* ── Fill — positive ────────────────────────────────────────────────── */
+  --fill-positive-more-highlight: var(--green-900);
+  --fill-positive-highlight:      var(--green-800);
+  --fill-positive-base:           var(--green-600);
+  --fill-positive-subdue:         var(--green-300);
+  --fill-positive-more-subdue:    var(--green-100);
+
+  /* ── Fill — info ────────────────────────────────────────────────────── */
+  --fill-info-more-highlight: var(--blue-900);
+  --fill-info-highlight:      var(--blue-700);
+  --fill-info-base:           var(--blue-500);
+  --fill-info-subdue:         var(--blue-300);
+  --fill-info-more-subdue:    var(--blue-100);
+
+  /* ── Fill — error ───────────────────────────────────────────────────── */
+  --fill-error-more-highlight: var(--red-900);
+  --fill-error-highlight:      var(--red-700);
+  --fill-error-base:           var(--red-500);
+  --fill-error-subdue:         var(--red-300);
+  --fill-error-more-subdue:    var(--red-100);
+
+  /* ── Fill — warning ─────────────────────────────────────────────────── */
+  --fill-warning-more-highlight: var(--orange-900);
+  --fill-warning-highlight:      var(--orange-700);
+  --fill-warning-base:           var(--orange-500);
+  --fill-warning-subdue:         var(--orange-300);
+  --fill-warning-more-subdue:    var(--orange-100);
+
+  /* ── Fill — special ─────────────────────────────────────────────────── */
+  --fill-special-more-highlight: var(--purple-900);
+  --fill-special-highlight:      var(--purple-700);
+  --fill-special-base:           var(--purple-500);
+  --fill-special-subdue:         var(--purple-300);
+  --fill-special-more-subdue:    var(--purple-100);
+
+  /* ── Fill — monetize ────────────────────────────────────────────────── */
+  --fill-monetize-more-highlight: var(--yellow-900);
+  --fill-monetize-highlight:      var(--yellow-700);
+  --fill-monetize-base:           var(--yellow-500);
+  --fill-monetize-subdue:         var(--yellow-300);
+  --fill-monetize-more-subdue:    var(--yellow-200);
+
+  /* ── Fill — transparent — neutral overlays ──────────────────────────── */
+  --fill-transparent-most-highlight:  var(--black);
+  --fill-transparent-more-highlight:  var(--black-700);
+  --fill-transparent-highlight:       var(--black-500);
+  --fill-transparent-base:            var(--black-300);
+  --fill-transparent-subdue:          var(--black-100);
+  --fill-transparent-more-subdue:     var(--black-50);
+  --fill-transparent-most-subdue:     var(--black-25);
+
+  /* ── Fill — inverted ────────────────────────────────────────────────── */
+  --fill-inverted-most-highlight:  var(--white);
+  --fill-inverted-more-highlight:  var(--neutral-100);
+  --fill-inverted-highlight:       var(--neutral-200);
+  --fill-inverted-base:            var(--neutral-400);
+  --fill-inverted-subdue:          var(--neutral-600);
+  --fill-inverted-more-subdue:     var(--neutral-800);
+  --fill-inverted-most-subdue:     var(--neutral-900);
+
+  /* ── Outline ────────────────────────────────────────────────────────── */
+  --outline-most-highlight:  var(--black);
+  --outline-more-highlight:  var(--black-700);
+  --outline-highlight:       var(--black-500);
+  --outline-base:            var(--black-300);
+  --outline-subdue:          var(--black-200);
+  --outline-more-subdue:     var(--black-100);
+  --outline-most-subdue:     var(--black-50);
+  --outline-positive:        var(--green-700);
+  --outline-monetize:        var(--yellow-700);
+  --outline-error:           var(--red-600);
+  --outline-special:         var(--purple-500);
+  --outline-panel-base:      var(--surface-panel-base);
+  --outline-on-brand:        var(--black);
+
+  /* ── Fill for Buttons (per variant × state) ─────────────────────────── */
+  --fill-button-disabled:            var(--surface-elevated);
+  /* Primary */
+  --fill-button-primary-default:     var(--fill-positive-base);
+  --fill-button-primary-hover:       var(--green-700);
+  --fill-button-primary-pressed:     var(--green-800);
+  /* Secondary & Destructive Secondary */
+  --fill-button-secondary-default:   var(--fill-transparent-more-subdue);
+  --fill-button-secondary-hover:     var(--fill-transparent-subdue);
+  --fill-button-secondary-pressed:   var(--black-200);
+  /* Tertiary & Special Secondary */
+  --fill-button-tertiary-default:    transparent;
+  --fill-button-tertiary-hover:      var(--surface-elevated);
+  --fill-button-tertiary-pressed:    var(--surface-moreElevated);
+  /* Destructive Primary */
+  --fill-button-destructive-default: var(--fill-error-base);
+  --fill-button-destructive-hover:   var(--red-600);
+  --fill-button-destructive-pressed: var(--red-700);
+  /* Monetization */
+  --fill-button-monetize-default:    var(--fill-monetize-base);
+  --fill-button-monetize-hover:      var(--yellow-600);
+  --fill-button-monetize-pressed:    var(--yellow-700);
+  /* Special Primary */
+  --fill-button-special-default:     var(--fill-special-base);
+  --fill-button-special-hover:       var(--purple-600);
+  --fill-button-special-pressed:     var(--purple-700);
+
+  /* ── Gradient (mode-invariant; scale-backed) ────────────────────────── */
+  --gradient-educational-nudge:       linear-gradient(90deg, var(--purple-500), var(--green-400));
+  --gradient-purple-yellow:           linear-gradient(90deg, var(--purple-500), var(--yellow-500));
+  --gradient-purple-yellow-outline:   linear-gradient(90deg, var(--purple-600), var(--yellow-600));
+  --gradient-purple-green:            linear-gradient(90deg, var(--purple-500), var(--green-400));
+  --gradient-purple-green-outline:    linear-gradient(90deg, var(--purple-600), var(--green-600));
+}
+
+/* =========================================================================
+   BACK-COMPAT ALIASES
+   =========================================================================
+   var() resolves lazily at the use site, so these single :root mappings
+   work in BOTH themes — they forward to the mode-dependent canonical
+   tokens above. Prefer the canonical --fill-* names in new work.
+
+     • --accent-<family>-<level>  → --fill-<family>-<level>
+     • --fill-<level> (bare)      → --fill-transparent-<level>
+   ========================================================================= */
+:root {
+  /* Accent → Fill (6 families × 5 levels) */
+  --accent-positive-more-highlight: var(--fill-positive-more-highlight);
+  --accent-positive-highlight:      var(--fill-positive-highlight);
+  --accent-positive-base:           var(--fill-positive-base);
+  --accent-positive-subdue:         var(--fill-positive-subdue);
+  --accent-positive-more-subdue:    var(--fill-positive-more-subdue);
+
+  --accent-info-more-highlight:     var(--fill-info-more-highlight);
+  --accent-info-highlight:          var(--fill-info-highlight);
+  --accent-info-base:               var(--fill-info-base);
+  --accent-info-subdue:             var(--fill-info-subdue);
+  --accent-info-more-subdue:        var(--fill-info-more-subdue);
+
+  --accent-error-more-highlight:    var(--fill-error-more-highlight);
+  --accent-error-highlight:         var(--fill-error-highlight);
+  --accent-error-base:              var(--fill-error-base);
+  --accent-error-subdue:            var(--fill-error-subdue);
+  --accent-error-more-subdue:       var(--fill-error-more-subdue);
+
+  --accent-warning-more-highlight:  var(--fill-warning-more-highlight);
+  --accent-warning-highlight:       var(--fill-warning-highlight);
+  --accent-warning-base:            var(--fill-warning-base);
+  --accent-warning-subdue:          var(--fill-warning-subdue);
+  --accent-warning-more-subdue:     var(--fill-warning-more-subdue);
+
+  --accent-special-more-highlight:  var(--fill-special-more-highlight);
+  --accent-special-highlight:       var(--fill-special-highlight);
+  --accent-special-base:            var(--fill-special-base);
+  --accent-special-subdue:          var(--fill-special-subdue);
+  --accent-special-more-subdue:     var(--fill-special-more-subdue);
+
+  --accent-monetize-more-highlight: var(--fill-monetize-more-highlight);
+  --accent-monetize-highlight:      var(--fill-monetize-highlight);
+  --accent-monetize-base:           var(--fill-monetize-base);
+  --accent-monetize-subdue:         var(--fill-monetize-subdue);
+  --accent-monetize-more-subdue:    var(--fill-monetize-more-subdue);
+
+  /* Bare --fill-<level> → Fill/Transparent */
+  --fill-most-highlight:  var(--fill-transparent-most-highlight);
+  --fill-more-highlight:  var(--fill-transparent-more-highlight);
+  --fill-highlight:       var(--fill-transparent-highlight);
+  --fill-base:            var(--fill-transparent-base);
+  --fill-subdue:          var(--fill-transparent-subdue);
+  --fill-more-subdue:     var(--fill-transparent-more-subdue);
+  --fill-most-subdue:     var(--fill-transparent-most-subdue);
+
+  /* Button fills: old --btn-fill-* → new --fill-button-{variant}-{state}.
+     The old default states had no -default suffix. */
+  --btn-fill-disabled:            var(--fill-button-disabled);
+  --btn-fill-primary:             var(--fill-button-primary-default);
+  --btn-fill-primary-hover:       var(--fill-button-primary-hover);
+  --btn-fill-primary-pressed:     var(--fill-button-primary-pressed);
+  --btn-fill-secondary:           var(--fill-button-secondary-default);
+  --btn-fill-secondary-hover:     var(--fill-button-secondary-hover);
+  --btn-fill-secondary-pressed:   var(--fill-button-secondary-pressed);
+  --btn-fill-tertiary:            var(--fill-button-tertiary-default);
+  --btn-fill-tertiary-hover:      var(--fill-button-tertiary-hover);
+  --btn-fill-tertiary-pressed:    var(--fill-button-tertiary-pressed);
+  --btn-fill-destructive:         var(--fill-button-destructive-default);
+  --btn-fill-destructive-hover:   var(--fill-button-destructive-hover);
+  --btn-fill-destructive-pressed: var(--fill-button-destructive-pressed);
+  --btn-fill-monetize:            var(--fill-button-monetize-default);
+  --btn-fill-monetize-hover:      var(--fill-button-monetize-hover);
+  --btn-fill-monetize-pressed:    var(--fill-button-monetize-pressed);
+  --btn-fill-special:             var(--fill-button-special-default);
+  --btn-fill-special-hover:       var(--fill-button-special-hover);
+  --btn-fill-special-pressed:     var(--fill-button-special-pressed);
+}
+
+/* NOTE: --icon-* → --text-* forwarding is declared INSIDE each theme block
+   above (not here), because var() resolves at the declaring element. A bare
+   :root alias would compute once against the dark <html> and inherit that
+   fixed value into nested [data-theme="light"] scopes — breaking icons under
+   any nested theme override. */

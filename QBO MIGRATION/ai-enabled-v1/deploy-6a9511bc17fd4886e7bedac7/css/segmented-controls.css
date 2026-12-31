@@ -1,0 +1,186 @@
+/* =========================================================================
+   Puzzle — Segmented Controls
+   =========================================================================
+   Mapped from the Jigsaw "Segmented Control" + "SegmentedControlToggle"
+   component-sets (Figma file A1DzJn4K8yuW9oq5hTDFKG).
+   Spec: uploads/segmented-controls.md.
+
+   A horizontal row of mutually-exclusive segments sharing one track. Exactly
+   one segment is selected; selecting one deselects the rest. A lighter-weight
+   inline alternative to tabs or a dropdown.
+
+   Two levels:
+     .segmented        · the track — translucent fill + hairline border,
+                         radius-sm, 2px inner padding, 4px gap, flex row.
+     .segmented-toggle · one segment — optional 14px icon (16px glyph) + label,
+                         centered, 8px icon-label gap. Fill / label color /
+                         label weight change per State × isSelected.
+
+   Track properties:   Size (L 36 / S 28) · Numbers of tabs (2–6)
+   Toggle properties:  State (Default / Hover / Pressed / Disabled) ×
+                       isSelected · hasIcon · hasLabel
+
+   Selection model:
+     · unselected = transparent at rest → --fill-transparent-more-subdue on
+       hover → opaque --fill-inverted-most-highlight on press.
+     · selected   = --fill-transparent-more-subdue raised fill at rest, with
+       --text-highlight + medium weight; pressed swaps to the opaque inverted
+       fill but keeps the highlight label.
+
+   Size note (per spec, intentionally inverted from intuition): S (28) labels
+   render at 14px (--font-body-md-*); L (36) labels render at 13px
+   (--font-body-sm-*). Only the weight tracks selection (regular → medium).
+
+   All values reference mode-aware semantic tokens; this file owns no
+   primitive values and no per-mode blocks.
+   ========================================================================= */
+
+:root {
+  /* ── Track ──────────────────────────────────────────────────────────── */
+  --seg-height-sm:   var(--component-height-sm);   /* 28 — S */
+  --seg-height-lg:   var(--component-height-md);   /* 36 — L (sm=28, md=36) */
+  --seg-radius:      var(--radius-sm);   /* 8px — track + toggle */
+  --seg-pad:         0.125rem;           /* 2px inner padding */
+  --seg-gap:         var(--space-xs);    /* 4px between toggles */
+
+  /* ── Toggle ─────────────────────────────────────────────────────────── */
+  --seg-toggle-pad-x:   var(--space-md); /* 12px */
+  --seg-toggle-pad-y:   var(--space-xs); /*  4px */
+  --seg-toggle-radius:  var(--radius-sm);/* 8px */
+  --seg-icon-label-gap: var(--space-sm); /* 8px */
+  --seg-icon-box:       0.875rem;        /* 14px container */
+  --seg-icon-glyph:     1rem;            /* 16px glyph */
+
+  /* Label fonts — note the size inversion (S = 14px, L = 13px) per spec. */
+  --seg-font-sm-regular: var(--font-body-md-regular); /* S (28) → 14 regular */
+  --seg-font-sm-medium:  var(--font-body-md-medium);  /* S (28) → 14 medium  */
+  --seg-font-lg-regular: var(--font-body-sm-regular); /* L (36) → 13 regular */
+  --seg-font-lg-medium:  var(--font-body-sm-medium);  /* L (36) → 13 medium  */
+}
+
+/* =========================================================================
+   .segmented — the track
+   =========================================================================
+   Markup:
+     <div class="segmented" role="tablist">          (+ .segmented--lg for L)
+       <button class="segmented-toggle is-selected" role="tab"> … </button>
+       <button class="segmented-toggle" role="tab"> … </button>
+       …
+     </div>
+
+   Size: base = S (28); add .segmented--lg for L (36).
+   ========================================================================= */
+.segmented {
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--seg-gap);
+  height: var(--seg-height-sm);
+  padding: var(--seg-pad);
+  border-radius: var(--seg-radius);
+  border: 1px solid var(--outline-more-subdue);
+  background: var(--fill-transparent-most-subdue);
+  font-family: var(--font-family-sans);
+}
+.segmented--lg { height: var(--seg-height-lg); }
+
+/* =========================================================================
+   .segmented-toggle — one segment
+   =========================================================================
+   Markup:
+     <button class="segmented-toggle is-selected" type="button" role="tab">
+       <span class="segmented-icon"> … svg … </span>   (hasIcon = True)
+       <span class="segmented-label">Tab</span>         (hasLabel = True)
+     </button>
+
+   Select: .is-selected
+   State:  live :hover / :active, or forced .is-hover .is-pressed · .is-disabled
+   ========================================================================= */
+.segmented-toggle {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--seg-icon-label-gap);
+  padding: var(--seg-toggle-pad-y) var(--seg-toggle-pad-x);
+  border: 0;
+  border-radius: var(--seg-toggle-radius);
+  background: transparent;
+  color: var(--text-primary);
+  /* base label = S size, regular weight; --lg + selection override below */
+  font: var(--seg-font-sm-regular);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+.segmented--lg .segmented-toggle { font: var(--seg-font-lg-regular); }
+
+.segmented-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--seg-icon-box);
+  height: var(--seg-icon-box);
+  flex-shrink: 0;
+  color: currentColor;
+}
+.segmented-icon svg {
+  width: var(--seg-icon-glyph);
+  height: var(--seg-icon-glyph);
+  display: block;
+}
+.segmented-label { color: inherit; font: inherit; line-height: 1; }
+
+/* ── State: Hover (unselected) — overlay + highlight label, medium ──────── */
+.segmented-toggle:hover,
+.segmented-toggle.is-hover {
+  background: var(--fill-transparent-more-subdue);
+  color: var(--text-highlight);
+  font: var(--seg-font-sm-medium);
+}
+.segmented--lg .segmented-toggle:hover,
+.segmented--lg .segmented-toggle.is-hover {
+  font: var(--seg-font-lg-medium);
+}
+
+/* ── State: Pressed (unselected) — opaque inverted fill, primary label ──── */
+.segmented-toggle:active,
+.segmented-toggle.is-pressed {
+  background: var(--fill-inverted-most-highlight);
+  color: var(--text-primary);
+  font: var(--seg-font-sm-medium);
+}
+.segmented--lg .segmented-toggle:active,
+.segmented--lg .segmented-toggle.is-pressed {
+  font: var(--seg-font-lg-medium);
+}
+
+/* ── Selected — raised fill + highlight label, medium (at rest & hover) ─── */
+.segmented-toggle.is-selected {
+  background: var(--fill-transparent-more-subdue);
+  color: var(--text-highlight);
+  font: var(--seg-font-sm-medium);
+}
+.segmented--lg .segmented-toggle.is-selected { font: var(--seg-font-lg-medium); }
+
+/* Selected + pressed — opaque inverted fill, keep the highlight label. */
+.segmented-toggle.is-selected:active,
+.segmented-toggle.is-selected.is-pressed {
+  background: var(--fill-inverted-most-highlight);
+  color: var(--text-highlight);
+}
+
+/* ── Disabled (unselected only — no disabled+selected per spec) ─────────── */
+.segmented-toggle.is-disabled,
+.segmented-toggle:disabled {
+  background: transparent;
+  color: var(--text-disabled);
+  font: var(--seg-font-sm-regular);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.segmented--lg .segmented-toggle.is-disabled,
+.segmented--lg .segmented-toggle:disabled {
+  font: var(--seg-font-lg-regular);
+}

@@ -1,0 +1,255 @@
+/* =========================================================================
+   Puzzle — Table
+   =========================================================================
+   Mapped from the Jigsaw "Td" + "Branch" + ".TableRow" + "Table"
+   component-sets (Figma file A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/table.md.
+
+   The most composite component in the system. Built bottom-up:
+     .td          · one cell — 48px tall, 12px padding, --outline-more-subdue
+                    bottom border (the row divider). 14 content Types.
+     .branch      · a tree-connector glyph (Configuration 0–4).
+     .table-row   · one row — a run of .td cells sharing the divider. Types:
+                    Header / Simple / Nested (Levels 1–5).
+     .table       · the assembled grid — a Header row + a stack of data rows.
+
+   Cells REUSE existing components — Checkbox (--sm), Tag, Text Input (--sm),
+   Avatar (24), Button, Switch, Brand logo — dropped into the padded box.
+   table.css assembles them; it never redraws their styling and adds no color
+   tokens of its own.
+
+   ── Column alignment & the tree ──────────────────────────────────────────
+   .table is a CSS grid; each .table-row is `display: contents` so its cells
+   become items in the shared column tracks (perfect alignment across rows).
+   The consumer sets `grid-template-columns` on .table to match its cell run.
+
+   Per the spec a Nested row is "preceded by a run of Branch cells, one per
+   ancestor level". Rendering those as OUTER grid cells would shift every data
+   column per level. Instead the Branch run lives INSIDE the label cell
+   (.td--label) as fixed-width inline connectors — the label indents with
+   depth while date / amount / status columns stay aligned, exactly as the
+   anatomy diagram shows. This is the one authored deviation, made for column
+   integrity.
+   ========================================================================= */
+
+:root {
+  /* ── Geometry ───────────────────────────────────────────────────────── */
+  --table-row-height:   var(--component-height-row);  /* 48 */
+  --table-cell-pad-x:    var(--space-md);   /* 12px */
+  --table-gutter:        var(--space-lg);   /* 16px leading/trailing edge cell */
+  --table-control-col:   1.75rem;           /* 28px — handle / checkbox / chevron */
+  --table-actions-col:   2.25rem;           /* 36px — kebab */
+  --table-branch-w:      1.5rem;            /* 24px — one tree-connector cell */
+  --table-cell-gap:      var(--space-sm);   /* 8px — icon ↔ text inside a cell */
+
+  --table-header-font:   var(--font-table-header);  /* 12 medium (mode-invariant) */
+  --table-body-font:     var(--font-table-body);    /* 13 regular (mode-invariant) */
+  /* NOTE: the row divider is --outline-more-subdue, a mode-VARYING token. It is
+     referenced DIRECTLY at every use site below — NOT aliased here. Aliasing a
+     theme-scoped token through a :root custom property freezes it to the :root
+     (dark) value and breaks light mode. */
+}
+
+/* =========================================================================
+   .table — assembled grid
+   =========================================================================
+   Markup:
+     <div class="table" role="table"
+          style="grid-template-columns: 16px 28px 28px minmax(160px,1.4fr) … 16px;">
+       <div class="table-row table-row--header" role="row"> …Td… </div>
+       <div class="table-row" role="row"> …Td… </div>
+       …
+     </div>
+   ========================================================================= */
+.table {
+  display: grid;
+  width: 100%;
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--table-body-font);
+  font-family: var(--font-family-sans);
+}
+
+/* Each row is transparent to the grid so its cells align column-to-column. */
+.table-row {
+  display: contents;
+}
+
+/* =========================================================================
+   .td — a single cell
+   =========================================================================
+   48px tall, 12px horizontal padding, divider on the bottom edge. The cell is
+   a flex box so any reused component centers within it.
+   ========================================================================= */
+.td {
+  display: flex;
+  align-items: center;
+  gap: var(--table-cell-gap);
+  min-width: 0;
+  height: var(--table-row-height);
+  padding: 0 var(--table-cell-pad-x);
+  border-bottom: 1px solid var(--outline-more-subdue);
+  background: transparent;
+  white-space: nowrap;
+}
+
+/* ── Data text (default) ────────────────────────────────────────────────── */
+.td--data {
+  font: var(--table-body-font);
+  color: var(--text-primary);
+}
+.td-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.td-subtext { color: var(--text-tertiary); }   /* secondary value within a data cell */
+.td--numeric { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+
+/* ── Header cell ────────────────────────────────────────────────────────── */
+.td--header {
+  font: var(--table-header-font);
+  color: var(--text-tertiary);
+  text-transform: none;
+}
+/* Resting header is clean; hover reveals the sort + filter affordance. */
+.td--header .td-sort {
+  display: inline-flex;
+  align-items: center;
+  width: 1rem; height: 1rem;
+  margin-left: var(--space-xs);
+  opacity: 0;
+  color: var(--icon-tertiary);
+  transition: opacity 80ms ease;
+}
+.td--header .td-sort svg { width: 100%; height: 100%; display: block; }
+.td--header:hover { color: var(--text-secondary); }
+.td--header:hover .td-sort,
+.table-row--header:hover .td--header .td-sort { opacity: 1; }
+.td--header.is-sorted { color: var(--text-primary); }
+.td--header.is-sorted .td-sort { opacity: 1; color: var(--icon-primary); }
+
+/* ── Structural cells — fixed widths, centered content ──────────────────── */
+.td--gutter   { width: var(--table-gutter); padding: 0; flex: 0 0 var(--table-gutter); }
+.td--handle,
+.td--checkbox,
+.td--icon     { justify-content: center; padding: 0; flex: 0 0 var(--table-control-col); }
+.td--actions  { justify-content: center; padding: 0; flex: 0 0 var(--table-actions-col); }
+
+/* Drag handle / generic icon glyph — 16px, quiet until row hover. */
+.td-handle,
+.td-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem; height: 1rem;
+  color: var(--icon-tertiary);
+}
+.td-handle { cursor: grab; opacity: 0; transition: opacity 80ms ease; }
+.td-handle svg, .td-icon svg { width: 100%; height: 100%; display: block; }
+
+/* ── Numeric / tag / input / switch cells: just alignment hints ─────────── */
+.td--tag,
+.td--brand,
+.td--avatar   { gap: var(--table-cell-gap); }
+.td--input    { padding-right: var(--table-cell-pad-x); }
+.td--input .text-input { flex: 1 1 auto; }
+.td--switch   { justify-content: flex-start; }
+
+/* =========================================================================
+   .td--label — the tree / first content column
+   =========================================================================
+   Hosts the Branch connector run + an optional expand chevron + the label.
+   Markup:
+     <div class="td td--label">
+       <span class="branch branch--2"> … </span>   (one per ancestor level)
+       <button class="td-chevron" aria-expanded="true"> … </button>  (hasSublevel)
+       <span class="td-text">Label</span>
+     </div>
+   ========================================================================= */
+.td--label {
+  gap: 0;
+  font: var(--table-body-font);
+  color: var(--text-primary);
+}
+.td--label .td-text { margin-left: var(--table-cell-gap); }
+
+/* Expand / collapse chevron — points right (collapsed), rotates down (open). */
+.td-chevron {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem; height: 1rem;
+  flex-shrink: 0;
+  color: var(--icon-secondary);
+  cursor: pointer;
+  transition: transform 120ms ease, color 80ms ease;
+}
+.td-chevron svg { width: 100%; height: 100%; display: block; }
+.td-chevron[aria-expanded="true"] { transform: rotate(90deg); }
+.td-chevron:hover { color: var(--icon-primary); }
+
+/* Leaf rows reserve the chevron's width so labels stay aligned with parents. */
+.td-chevron--placeholder { visibility: hidden; cursor: default; }
+
+/* =========================================================================
+   .branch — tree connector glyph (Configuration 0–4)
+   =========================================================================
+   A fixed-width hairline cell drawing the indentation lines. The stroke
+   matches the divider weight/color (--outline-more-subdue via currentColor).
+     branch--0  empty (spacer)        branch--1  vertical │
+     branch--2  T-junction ├          branch--3  elbow └
+     branch--4  end stub ─
+   The SVG paths are supplied by the consumer (16×48 viewBox); these classes
+   set the box + stroke color. A combined "└─" leaf connector is common —
+   author it as branch--3 with the horizontal stub baked into its SVG.
+   ========================================================================= */
+.branch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--table-branch-w);
+  height: var(--table-row-height);
+  flex-shrink: 0;
+  color: var(--outline-more-subdue);   /* hairline tint — matches the row divider */
+}
+.branch svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.branch path, .branch line { stroke: currentColor; stroke-width: 1; }
+.branch--0 { color: transparent; }
+
+/* =========================================================================
+   Row interaction — Hover
+   =========================================================================
+   Hover tints the whole row and surfaces the drag handle. Because rows are
+   `display: contents`, the tint is applied to their cells. */
+.table-row:not(.table-row--header):hover > .td {
+  background: var(--fill-transparent-more-subdue);
+}
+.table-row:not(.table-row--header):hover .td-handle { opacity: 1; }
+
+/* Selected row — a slightly stronger persistent tint. */
+.table-row.is-selected > .td {
+  background: var(--fill-transparent-subdue);
+}
+
+/* The header row never tints on hover (only its sort affordance appears). */
+.table-row--header > .td { background: transparent; }
+
+/* =========================================================================
+   Optional surface chrome
+   =========================================================================
+   By default .table is borderless (divider-ruled). .table--card wraps it in a
+   panel surface with a hairline frame + rounded corners; the last row's
+   divider is suppressed so it doesn't double the frame. */
+.table--card {
+  border: 1px solid var(--outline-more-subdue);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(var(--surface-panel-base), var(--surface-panel-base)),
+    var(--surface-shell-base);
+  overflow: hidden;
+}
+.table--card .table-row:last-child > .td { border-bottom: 0; }

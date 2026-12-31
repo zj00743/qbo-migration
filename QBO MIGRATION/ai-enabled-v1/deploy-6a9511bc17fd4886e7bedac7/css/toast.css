@@ -1,0 +1,186 @@
+/* =========================================================================
+   Puzzle — Toast
+   =========================================================================
+   Mapped from the Jigsaw "Toast" + "ToastAccessory" component-sets (Figma
+   file A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/toast.md.
+
+   A transient notification that slides in to confirm an action, report a
+   result, or surface status — without blocking like a modal. It pairs a
+   validation icon with a title, an optional description, and an optional
+   action button, on the shared bar/modal/toast elevated surface.
+
+   Two levels:
+     .toast-accessory · the leading 18px validation glyph — four states whose
+                        COLOR carries the status (Success / Information /
+                        Warning / In progress spinner).
+     .toast           · the surface: a row of [accessory + text column] and a
+                        trailing close ✕. Text column stacks title →
+                        description → action button at 8px gaps.
+
+   Container properties (booleans — title + close always present):
+     Description    · True / False
+     Action button  · True / False
+   ToastAccessory property:
+     Validation     · Success | Information | Warning | In progress
+
+   The surface and action button REUSE existing components — the action is a
+   28px Secondary Button (buttons.css), not redrawn here. All values resolve
+   through mode-aware semantic tokens; toast.css owns no primitive values and
+   no per-mode blocks.
+
+   Elevation note: the spec's --shadow-bar-modal-toast (0 0 16px --black-200)
+   maps to this project's single shared --shadow token (shadow.css) — the same
+   ambient lift used by Menu / modals. --surface-elevated is translucent, so
+   it is layered over an opaque base so the shadow renders predictably.
+   ========================================================================= */
+
+:root {
+  /* ── Toast surface ──────────────────────────────────────────────────── */
+  --toast-width:        22.5rem;          /* 360px reference */
+  --toast-radius:       var(--radius-sm); /* 8px */
+  --toast-border:       1px;
+  --toast-pad:          var(--space-lg);  /* 16px all sides */
+  --toast-close-gap:    var(--space-lg);  /* 16px content ↔ close */
+
+  /* ── Content ────────────────────────────────────────────────────────── */
+  --toast-accessory:    1.125rem;         /* 18px validation glyph */
+  --toast-lead-gap:     var(--space-sm);  /* 8px accessory ↔ text */
+  --toast-stack-gap:    var(--space-sm);  /* 8px title→desc→action */
+  --toast-close-size:   1.5rem;           /* 24px ✕ icon button */
+
+  --toast-title-font:   var(--font-h4);            /* 14 medium tight */
+  --toast-desc-font:    var(--font-body-sm-medium);/* 13 medium */
+  /* (in-progress spinner track is --outline-subdue, referenced directly in
+     the rule below — aliasing a mode-aware token here would freeze it to the
+     dark value under [data-theme] scoping.) */
+}
+
+/* =========================================================================
+   .toast-accessory — 18px validation icon
+   =========================================================================
+   Markup:
+     <span class="toast-accessory toast-accessory--success"> … svg … </span>
+   Variant sets the color; the glyph inside changes per validation.
+   ========================================================================= */
+.toast-accessory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toast-accessory);
+  height: var(--toast-accessory);
+  flex-shrink: 0;
+}
+.toast-accessory svg { width: 100%; height: 100%; display: block; }
+
+.toast-accessory--success     { color: var(--text-positive); }
+.toast-accessory--information { color: var(--text-link); }
+.toast-accessory--warning     { color: var(--text-error); }
+.toast-accessory--progress    { color: var(--text-secondary); }
+
+/* In-progress spinner — track + spinning arc, sized to the 18px box. */
+.toast-accessory--progress .toast-spinner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--outline-subdue);   /* mode-aware — referenced directly */
+  border-top-color: var(--text-link);
+  animation: toast-spin 0.7s linear infinite;
+}
+@keyframes toast-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .toast-accessory--progress .toast-spinner { animation-duration: 2.4s; }
+}
+
+/* =========================================================================
+   .toast — the surface
+   =========================================================================
+   Markup:
+     <div class="toast" role="status">
+       <div class="toast-content">
+         <span class="toast-accessory toast-accessory--success"> … </span>
+         <div class="toast-text">
+           <span class="toast-title">Toast title</span>
+           <span class="toast-desc">Toast description</span>         (Description)
+           <span class="toast-action">                              (Action button)
+             <button class="btn btn--secondary btn--sm"> … </button>
+           </span>
+         </div>
+       </div>
+       <button class="toast-close" type="button" aria-label="Dismiss"> ✕ </button>
+     </div>
+   ========================================================================= */
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--toast-close-gap);
+  width: var(--toast-width);
+  padding: var(--toast-pad);
+  border-radius: var(--toast-radius);
+  border: var(--toast-border) solid var(--outline-subdue);
+  /* translucent --surface-elevated over an opaque base so --shadow renders */
+  background:
+    linear-gradient(var(--surface-elevated), var(--surface-elevated)),
+    var(--surface-panel-base);
+  box-shadow: var(--shadow);
+  color: var(--text-primary);
+  font-family: var(--font-family-sans);
+}
+
+.toast-content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--toast-lead-gap);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* The accessory + title sit on a shared 18px optical line — nudge the title
+   to vertically center against the 18px glyph (title line-box ≈18px too). */
+.toast-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--toast-stack-gap);
+  min-width: 0;
+}
+
+.toast-title {
+  font: var(--toast-title-font);
+  color: var(--text-primary);
+  /* match the 18px accessory's optical center on the first line */
+  min-height: var(--toast-accessory);
+  display: flex;
+  align-items: center;
+}
+.toast-desc {
+  font: var(--toast-desc-font);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* Action button slot — reuses buttons.css (.btn--secondary.btn--sm = 28px). */
+.toast-action { display: inline-flex; }
+.toast-action .btn { flex-shrink: 0; }
+
+/* ── Close ✕ — 24px tertiary icon button ────────────────────────────────── */
+.toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toast-close-size);
+  height: var(--toast-close-size);
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--icon-tertiary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+.toast-close svg { width: 0.875rem; height: 0.875rem; display: block; }  /* 14px ✕ glyph */
+.toast-close:hover {
+  background: var(--fill-transparent-more-subdue);
+  color: var(--text-primary);
+}

@@ -1,0 +1,165 @@
+/* =========================================================================
+   Puzzle — Switches
+   =========================================================================
+   Mapped from the Jigsaw "Switch" component-set (Figma file
+   A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/switch.md.
+
+   A binary on/off toggle that takes effect immediately. A pill-shaped track
+   with a sliding knob plus an optional trailing label ("On" / "Off").
+
+   Figma property panel:
+     On/Off    · Off | On
+     State     · Default | Hover | Focus | Disabled
+     hasLabel? · True | False
+
+   On/Off × State = 8 variants (identical in dark / light).
+
+   The switch INVERTS on:
+     Off → translucent track (--fill-transparent-subdue) + hairline border,
+           solid knob (--fill-transparent-most-highlight = white/black).
+     On  → solid track (--fill-transparent-most-highlight = white/black),
+           inverted knob (--fill-inverted-most-highlight) so it contrasts.
+   The knob always contrasts its track.
+
+   No Pressed, Error, or Indeterminate (vs. Checkbox / Radio). Every value
+   resolves through a mode-aware semantic token — switches.css owns no
+   primitive values and no per-mode blocks.
+   ========================================================================= */
+
+:root {
+  /* ── Geometry — track 26 × 15, knob 11 ──────────────────────────────── */
+  --switch-track-width:    1.625rem;         /* 26px */
+  --switch-track-height:   0.9375rem;        /* 15px */
+  --switch-track-radius:   var(--radius-full);
+  --switch-track-border:   1px;
+  --switch-thumb-size:     0.6875rem;        /* 11px */
+  --switch-thumb-inset:    0.125rem;         /* 2px — centers the knob, 11+2·2=15 */
+  --switch-thumb-travel:   calc(
+                              var(--switch-track-width)
+                            - var(--switch-thumb-size)
+                            - (var(--switch-thumb-inset) * 2)
+                           );                /* 11px */
+
+  --switch-gap:            var(--space-sm);  /* 8px — track ↔ label */
+  --switch-font:           var(--font-body-md-regular); /* 14px */
+
+  /* Focus ring (matches Buttons / Text fields / Checkboxes / Radios) */
+  --switch-focus-ring:     0 0 0 2px var(--outline-special);
+}
+
+/* =========================================================================
+   .switch — base
+   =========================================================================
+   Markup contract:
+     <label class="switch">
+       <span class="switch-track">
+         <span class="switch-thumb"></span>
+       </span>
+       <span class="switch-label">On</span>          (hasLabel? = True)
+     </label>
+
+   Modifiers on the .switch root:
+     .is-on          · On/Off = On
+     .is-hover .is-focused .is-disabled  (or live :hover / :focus-within)
+   ========================================================================= */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--switch-gap);
+  font: var(--switch-font);
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.switch-track {
+  flex-shrink: 0;
+  position: relative;
+  display: inline-block;
+  width: var(--switch-track-width);
+  height: var(--switch-track-height);
+  border-radius: var(--switch-track-radius);
+  /* Off (default): translucent fill + hairline border */
+  background: var(--fill-transparent-subdue);
+  border: var(--switch-track-border) solid var(--outline-subdue);
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--switch-thumb-inset);
+  width: var(--switch-thumb-size);
+  height: var(--switch-thumb-size);
+  border-radius: 50%;
+  /* Off knob: solid white (dark) / black (light) */
+  background: var(--fill-transparent-most-highlight);
+  transform: translate(0, -50%);
+  transition: transform 140ms cubic-bezier(.3,.7,.4,1), background-color 120ms ease;
+  pointer-events: none;
+}
+
+.switch-label { color: inherit; }
+
+/* Hidden native input for accessibility */
+.switch-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+
+/* =========================================================================
+   State — Off · Hover  (track brightens one step: subdue → base)
+   ========================================================================= */
+.switch:hover .switch-track,
+.switch.is-hover .switch-track {
+  background: var(--fill-transparent-base);
+  border-color: var(--outline-base);
+}
+
+/* =========================================================================
+   State — Focus  (adds the purple ring; resting track preserved)
+   ========================================================================= */
+.switch:focus-within .switch-track,
+.switch.is-focused .switch-track {
+  box-shadow: var(--switch-focus-ring);
+  outline: none;
+}
+
+/* =========================================================================
+   State — On  (solid track + inverted knob, slid right)
+   ========================================================================= */
+.switch.is-on .switch-track {
+  background: var(--fill-transparent-most-highlight);
+  border-color: var(--outline-most-highlight);
+}
+.switch.is-on .switch-thumb {
+  background: var(--fill-inverted-most-highlight);
+  transform: translate(var(--switch-thumb-travel), -50%);
+}
+
+/* On · Hover — knob shifts one inverted step (most-highlight → more-highlight);
+   the solid track stays. */
+.switch.is-on:hover    .switch-thumb,
+.switch.is-on.is-hover .switch-thumb {
+  background: var(--fill-inverted-more-highlight);
+}
+
+/* =========================================================================
+   State — Disabled  (resting look at reduced opacity; non-interactive)
+   Applied last so it wins over hover / on / focus.
+   ========================================================================= */
+.switch.is-disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.switch.is-disabled .switch-track {
+  opacity: 0.5;
+  box-shadow: none;
+}
+.switch.is-disabled .switch-label {
+  color: var(--text-disabled);
+}

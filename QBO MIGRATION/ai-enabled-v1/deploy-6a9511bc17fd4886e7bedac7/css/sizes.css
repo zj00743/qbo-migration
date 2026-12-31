@@ -1,0 +1,23 @@
+/* =========================================================================
+   Puzzle — Size
+   =========================================================================
+   All sizing tokens. Components must reference these — never hard-code px.
+   Base 16px → rem.
+   ========================================================================= */
+
+:root {
+  /* ── Component heights ────────────────────────────────────────────────
+     Standard heights for interactive components — buttons, inputs, tags,
+     inline controls, tabs, title bars.
+     -------------------------------------------------------------------- */
+  --component-height-sm:  1.75rem;  /* 28px — small buttons / inputs, tags (M) */
+  --component-height-md:  2.25rem;  /* 36px — default buttons / inputs, tags (L), tabs (S) */
+  --component-height-lg:  2.75rem;  /* 44px — large buttons / inputs */
+  --component-height-xl:  3.25rem;  /* 52px */
+  --component-height-xxl: 3.75rem;  /* 60px — tabs (L), title bar */
+
+  /* Dense row height — table / list rows. A 48px step the interactive-control
+     scale skips (sits between lg 44 and xl 52); named by purpose so the
+     t-shirt scale above stays monotonic. */
+  --component-height-row: 3rem;     /* 48px — table row (table.md Rule 8) */
+}

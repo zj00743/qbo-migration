@@ -1,0 +1,305 @@
+/* =========================================================================
+   Puzzle — Text Fields
+   =========================================================================
+   Mapped from the Jigsaw "Accessory" + "TextInput" + "Field" component-sets
+   (Figma file A1DzJn4K8yuW9oq5hTDFKG). Spec: uploads/text-fields.md.
+
+   Three nested levels:
+     .accessory   · in-input slot — Icon | Logo | Avatar (16px)
+     .text-input  · the bordered input box (border / value / accessories)
+     .field       · full form field — label row (+ .input-accessory),
+                    description, input (+ Type variants), CTA button, error
+
+   TextInput properties:
+     Size   · L (44) | M (36) | S (28)        → box height
+     State  · Default | Hover | Focus | Error | Disabled
+     Empty  · placeholder vs entered value
+     + hasSecondaryValue · hasPre-text · hasRightIcon · hasLeftAccessory
+
+   Border is the state signal:
+       default  --outline-base · hover --outline-highlight
+       focus    --outline-special · error --outline-error
+       disabled --outline-base + --fill-transparent-most-subdue + --text-disabled
+   Fill is transparent except when disabled. Value text is 13px at every
+   size — only the box height changes.
+
+   All values reference semantic theme tokens (mode-aware) — text-fields.css
+   owns no primitive values and no per-mode blocks.
+   ========================================================================= */
+
+:root {
+  /* ── TextInput geometry ─────────────────────────────────────────────── */
+  --input-radius:        var(--radius-sm);   /* 8px */
+  --input-border-width:  1px;
+  --input-padding-x:     var(--space-md);    /* 12px — every size */
+  --input-gap:           var(--space-xs);    /* 4px — inner slot gap */
+  --input-min-width:     5.3125rem;          /* 85px */
+
+  --input-height-sm:     var(--component-height-sm);   /* 28 */
+  --input-height-md:     var(--component-height-md);   /* 36 */
+  --input-height-lg:     var(--component-height-lg);   /* 44 */
+
+  --input-font:          var(--font-body-sm-regular);  /* 13 — all sizes */
+  --input-secondary-font:var(--font-body-xxs-regular); /* 10 */
+  --input-accessory:     1rem;               /* 16px in-input icon */
+
+  /* ── Field (wrapper) ────────────────────────────────────────────────── */
+  --field-gap:           var(--space-md);    /* 12px — between groups */
+  --field-label-gap:     var(--space-sm);    /* 8px — label row → description */
+  --field-label-font:    var(--font-form-label);       /* 14 medium */
+  --field-desc-font:     var(--font-body-xs-regular);  /* 12 */
+  --field-error-font:    var(--font-body-xs-regular);  /* 12 */
+
+  /* Tel country box + Verification cell geometry */
+  --input-country-width: 2.75rem;            /* 44px */
+  --input-verify-size:   2.75rem;            /* 44px square cell */
+}
+
+/* =========================================================================
+   .accessory — in-input slot (Icon / Logo / Avatar)
+   ========================================================================= */
+.accessory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--input-accessory);
+  height: var(--input-accessory);
+  flex-shrink: 0;
+  color: var(--icon-secondary);
+}
+.accessory svg { width: 100%; height: 100%; display: block; }
+.accessory--right { color: var(--icon-tertiary); }   /* trailing reads quieter */
+
+.accessory--logo {
+  border-radius: var(--radius-xs);
+  background: var(--white);
+  overflow: hidden;
+}
+.accessory--logo img, .accessory--logo svg { width: 80%; height: 80%; }
+
+.accessory--avatar {
+  border-radius: var(--radius-full);
+  background: var(--fill-special-subdue);
+  color: var(--text-special);
+  overflow: hidden;
+}
+
+/* As a trailing button (clear, eye, calendar) — strip button chrome. */
+button.accessory {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* =========================================================================
+   .text-input — the bordered box
+   =========================================================================
+   Markup:
+     <div class="text-input text-input--md">
+       <span class="text-input-lead">
+         <span class="accessory"> … </span>          (hasLeftAccessory)
+         <span class="text-input-pre">https://</span> (hasPre-text)
+         <input class="text-input-value" placeholder="…">  (or .text-input-value span)
+       </span>
+       <span class="text-input-trail">
+         <span class="text-input-secondary">Secondary</span> (hasSecondaryValue)
+         <button class="accessory accessory--right"> … </button> (hasRightIcon)
+       </span>
+     </div>
+
+   Size:  .text-input--sm | --md | --lg
+   State: live :hover / :focus-within, or forced .is-hover .is-focused
+          .is-error .is-disabled
+   ========================================================================= */
+.text-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--input-gap);
+  min-width: var(--input-min-width);
+  height: var(--input-height-md);
+  padding: 0 var(--input-padding-x);
+  border-radius: var(--input-radius);
+  border: var(--input-border-width) solid var(--outline-base);
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--input-font);
+  transition: border-color 80ms ease, background-color 80ms ease, box-shadow 80ms ease;
+}
+
+.text-input--sm { height: var(--input-height-sm); }
+.text-input--md { height: var(--input-height-md); }
+.text-input--lg { height: var(--input-height-lg); }
+
+.text-input-lead,
+.text-input-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--input-gap);
+  min-width: 0;
+}
+.text-input-lead { flex: 1 1 auto; }
+.text-input-trail { flex: 0 0 auto; }
+
+.text-input-pre { color: var(--text-tertiary); flex-shrink: 0; }
+
+.text-input-value {
+  flex: 1 1 0;
+  min-width: 0;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0;
+  color: var(--text-primary);
+  font: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.text-input-value::placeholder { color: var(--text-tertiary); opacity: 1; }
+.text-input-value--placeholder { color: var(--text-tertiary); }  /* span variant */
+
+.text-input-secondary {
+  flex-shrink: 0;
+  font: var(--input-secondary-font);
+  color: var(--text-tertiary);
+  opacity: 0.5;
+  text-align: right;
+}
+
+/* ── States — border drives them all ────────────────────────────────────── */
+.text-input:hover,
+.text-input.is-hover {
+  border-color: var(--outline-highlight);
+}
+.text-input:focus-within,
+.text-input.is-focused {
+  border-color: var(--outline-special);
+  outline: none;
+}
+.text-input.is-error {
+  border-color: var(--outline-error);
+}
+.text-input.is-disabled,
+.text-input:has(.text-input-value:disabled) {
+  border-color: var(--outline-base);
+  background: var(--fill-transparent-most-subdue);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+.text-input.is-disabled .text-input-value,
+.text-input.is-disabled .text-input-pre,
+.text-input.is-disabled .text-input-secondary,
+.text-input:has(.text-input-value:disabled) .text-input-value {
+  color: var(--text-disabled);
+  pointer-events: none;
+}
+.text-input.is-disabled .accessory { color: var(--icon-disabled); }
+
+/* =========================================================================
+   .field — full form field
+   =========================================================================
+   Markup:
+     <label class="field">
+       <span class="field-labelrow">
+         <span class="field-label">Phone number</span>
+         <span class="input-accessory"> … Optional / AI / help / btn … </span>
+       </span>
+       <span class="field-description">Field description</span>
+       <span class="field-inputrow">
+         <span class="text-input …"> … </span>
+         <button class="btn btn--primary btn--md">Click me</button>  (hasCalltoAction)
+       </span>
+       <span class="field-error">Field error message</span>          (hasError)
+     </label>
+   ========================================================================= */
+.field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--field-gap);
+  width: 100%;
+  cursor: default;
+}
+
+/* Label row groups the label-group (label + description) tightly. */
+.field-labelrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.field-label {
+  font: var(--field-label-font);
+  color: var(--text-primary);
+}
+/* description sits directly under the label row, before the input */
+.field-description {
+  font: var(--field-desc-font);
+  color: var(--text-secondary);
+  margin-top: calc(var(--field-label-gap) - var(--field-gap));  /* pull up to 8px */
+}
+
+.field-inputrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.field-inputrow .text-input { flex: 1 1 auto; }
+
+.field-error {
+  font: var(--field-error-font);
+  color: var(--text-error);
+}
+
+/* Field-level error forwards to the input + reddens the message. */
+.field.is-error .text-input { border-color: var(--outline-error); }
+
+/* =========================================================================
+   Field Type variants
+   =========================================================================
+   All reuse the same .text-input state system; only accessories / value
+   layout differ.
+   ========================================================================= */
+
+/* ── Tel — leading 44px country-code box ─────────────────────────────────── */
+.field-tel { display: flex; align-items: center; gap: var(--space-sm); flex: 1 1 auto; }
+.text-input-country {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--input-gap);
+  flex-shrink: 0;
+  min-width: var(--input-country-width);
+  height: inherit;
+  padding: 0 var(--input-padding-x);
+  border-radius: var(--input-radius);
+  border: var(--input-border-width) solid var(--outline-base);
+  color: var(--text-primary);
+  font: var(--input-font);
+}
+.field-tel .text-input { flex: 1 1 auto; }
+
+/* ── Verification — row of single-character cells ───────────────────────── */
+.field-verify { display: flex; gap: var(--space-sm); }
+.verify-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--input-verify-size);
+  height: var(--input-verify-size);
+  border-radius: var(--input-radius);
+  border: var(--input-border-width) solid var(--outline-base);
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--font-h3);          /* larger single glyph */
+  text-align: center;
+  transition: border-color 80ms ease;
+}
+.verify-cell.is-filled { border-color: var(--outline-highlight); }
+.verify-cell.is-focused { border-color: var(--outline-special); }
+
+/* Date / Password reuse .text-input with a trailing .accessory button
+   (calendar / eye) — no extra structure needed. */
